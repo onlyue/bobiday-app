@@ -836,6 +836,7 @@
 
             <!-- Rendered Collage Scrapbook Spread -->
             <div id="scrap-canvas" class="scrap-page"></div>
+            <div id="journal-social-feed" class="hidden space-y-2.5"></div>
 
             <!-- Selected Sticker Inspector (appears when a sticker is tapped) -->
             <div id="sticker-inspector" class="hidden k-card p-3 space-y-2 bg-[#F4F9F9] border-[#2E2F34]">
@@ -918,6 +919,15 @@
             <!-- Quick Template Recommendation & Sticker Bar -->
             <div class="k-card p-3 space-y-2">
               <div class="flex items-center justify-between gap-1 flex-wrap">
+                <div class="w-full pb-2 mb-1 border-b border-[#E6EAEF] flex items-center gap-1 overflow-x-auto no-scrollbar" id="journal-mode-bar">
+                  <span class="text-[10px] font-bold text-[#7E8088] shrink-0 mr-0.5">样式</span>
+                  <button type="button" data-j-mode="orig" class="st-chip active">原始手账</button>
+                  <button type="button" data-j-mode="qzone" class="st-chip">QQ空间</button>
+                  <button type="button" data-j-mode="twitter" class="st-chip">推特/X</button>
+                  <button type="button" data-j-mode="xhs" class="st-chip">小红书</button>
+                  <button type="button" data-j-mode="weibo" class="st-chip">微博</button>
+                  <button type="button" data-j-mode="moments" class="st-chip">朋友圈</button>
+                </div>
                 <span class="text-[11px] font-bold text-[#2E2F34]">✨ 8 套排版模板（点一下实时换版）</span>
                 <div class="flex items-center gap-1 flex-wrap">
                   <button id="btn-scrap-lock" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#2E2F34] text-white border border-[#2E2F34]">🔒 已锁定</button>
@@ -6435,6 +6445,146 @@
         if (bk && !bk.isJournalBook) renderBookSocialFeed(bk);
       });
     });
+
+    // ===== v26: Social Feed Modes inside Scrapbook Journal View too! =====
+    function renderJournalSocialFeed(jb) {
+      const mode = (state && state.journalViewMode) || 'orig';
+      const canvas = document.getElementById('scrap-canvas');
+      const feedEl = document.getElementById('journal-social-feed');
+      if (!feedEl || !canvas) return;
+      document.querySelectorAll('[data-j-mode]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-j-mode') === mode);
+      });
+      if (mode === 'orig') {
+        feedEl.classList.add('hidden');
+        canvas.classList.remove('hidden');
+        return;
+      }
+      canvas.classList.add('hidden');
+      feedEl.classList.remove('hidden');
+      const pages = (jb && jb.pages) ? [...jb.pages].reverse() : [];
+      const userName = (state.user && state.user.name) || 'BobiDay';
+      const avatarChar = (userName[0] || 'B').toUpperCase();
+      if (!pages.length) {
+        feedEl.innerHTML = `<div class="k-card p-5 text-center text-xs text-[#7E8088]">这个手账本还没有内容，点「+ 新页」或「✨ 自动排卡片」写一条吧～</div>`;
+        return;
+      }
+      feedEl.innerHTML = pages.map(pg => {
+        const title = esc(pg.title || '今日手账');
+        const body = (pg.blocks || []).map(b => esc(b)).filter(Boolean).join('<br/>') || '记录下这一刻的小心情～';
+        const stamp = esc(pg.stamp || '');
+        const tag = esc(pg.type || '手账');
+        const stImgs = (pg.stickers || []).slice(0, 3).map(s => {
+          const src = s.val || s.img || '';
+          if (src && (src.startsWith('data:') || src.startsWith('http'))) {
+            return `<img src="${src}" class="w-14 h-14 object-contain rounded-xl bg-white p-0.5 border border-[#ECEFF3]" />`;
+          }
+          return `<span class="w-12 h-12 rounded-xl bg-[#F6F9FA] flex items-center justify-center text-2xl">${esc(src || '✨')}</span>`;
+        }).join('');
+        const stRow = stImgs ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">${stImgs}</div>` : '';
+
+        if (mode === 'qzone') {
+          return `<div class="rounded-2xl bg-[#F2F7FD] border border-[#C9DCF2] p-3 space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="w-9 h-9 rounded-full bg-[#4A90E2] text-white font-bold flex items-center justify-center text-sm">${esc(avatarChar)}</div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-[#2D5E9E]">${esc(userName)}</p>
+                <p class="text-[10px] text-[#7D8FA3]">${stamp} · 来自 BobiDay 空间</p>
+              </div>
+            </div>
+            <p class="text-xs font-bold text-[#2D5E9E]">${title}</p>
+            <p class="text-xs text-[#2E3440] leading-relaxed">${body}</p>
+            ${stRow}
+            <div class="flex items-center justify-between pt-1.5 border-t border-[#DCE8F5] text-[10px] text-[#6B7E94]">
+              <span>👍 赞 · 💬 评论 · ↪ 转发</span><span>#${tag}</span>
+            </div>
+          </div>`;
+        }
+        if (mode === 'twitter') {
+          return `<div class="rounded-2xl bg-white border border-[#E6ECF0] p-3 flex items-start gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-[#1D9BF0] text-white font-bold flex items-center justify-center text-sm shrink-0">${esc(avatarChar)}</div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-center gap-1.5 text-xs flex-wrap">
+                <span class="font-bold text-[#0F1419]">${esc(userName)}</span>
+                <span class="text-[#536471] text-[10.5px]">@bobiday · ${stamp}</span>
+              </div>
+              <p class="text-xs font-bold text-[#0F1419]">${title}</p>
+              <p class="text-xs text-[#0F1419] leading-relaxed">${body}</p>
+              ${stRow}
+              <div class="flex items-center justify-between pr-4 pt-1 text-[11px] text-[#536471]">
+                <span>💬 1</span><span>🔁 0</span><span>🤍 1</span><span>🔖</span>
+              </div>
+            </div>
+          </div>`;
+        }
+        if (mode === 'xhs') {
+          return `<div class="rounded-2xl bg-white border border-[#F0E6E8] shadow-sm overflow-hidden">
+            <div class="bg-[#FFF6F7] p-3 space-y-1.5">
+              <p class="text-xs font-bold text-[#2E2F34]">${title}</p>
+              <p class="text-xs text-[#4A4C52] leading-relaxed">${body}</p>
+              ${stRow}
+              <div class="flex flex-wrap gap-1 pt-0.5">
+                <span class="text-[9.5px] px-1.5 py-0.5 rounded-full bg-white text-[#FF2442] font-bold">#${tag}</span>
+                <span class="text-[9.5px] px-1.5 py-0.5 rounded-full bg-white text-[#FF2442] font-bold">#生活碎片</span>
+              </div>
+            </div>
+            <div class="px-3 py-2 flex items-center justify-between text-[10px] text-[#666]">
+              <span>${esc(userName)} · ${stamp}</span>
+              <span class="text-[#FF2442] font-bold">♥ 收藏</span>
+            </div>
+          </div>`;
+        }
+        if (mode === 'weibo') {
+          return `<div class="rounded-2xl bg-white border border-[#F2E3D5] p-3 space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="w-9 h-9 rounded-full bg-[#FF8200] text-white font-bold flex items-center justify-center text-sm">${esc(avatarChar)}</div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-[#EB7350]">${esc(userName)}</p>
+                <p class="text-[10px] text-[#939393]">${stamp} · 来自 BobiDay 客户端</p>
+              </div>
+            </div>
+            <p class="text-xs text-[#333] leading-relaxed"><span class="text-[#EB7350]">#${tag}#</span> <strong>${title}</strong><br/>${body}</p>
+            ${stRow}
+            <div class="grid grid-cols-3 text-center pt-1.5 border-t border-[#F4ECE4] text-[10px] text-[#808080]">
+              <span>↗ 转发</span><span>💬 评论</span><span>👍 赞</span>
+            </div>
+          </div>`;
+        }
+        return `<div class="rounded-2xl bg-white border border-[#EBEBEB] p-3 flex items-start gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-[#576B95] text-white font-bold flex items-center justify-center text-sm shrink-0">${esc(avatarChar)}</div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <p class="text-xs font-bold text-[#576B95]">${esc(userName)}</p>
+            <p class="text-xs font-bold text-[#191919]">${title}</p>
+            <p class="text-xs text-[#191919] leading-relaxed">${body}</p>
+            ${stRow}
+            <div class="flex items-center justify-between text-[10px] text-[#999999]">
+              <span>${stamp}</span>
+              <span class="px-1.5 py-0.5 rounded bg-[#F7F7F7] text-[#576B95] font-bold">··</span>
+            </div>
+            <div class="bg-[#F7F7F7] rounded-lg px-2 py-1 text-[10px] text-[#576B95]">♡ ${esc(userName)} · ${tag}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('[data-j-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.journalViewMode = btn.getAttribute('data-j-mode');
+        saveState();
+        const jb = getCurrentJournalBook();
+        renderJournalSocialFeed(jb);
+        if (state.journalViewMode === 'orig' && jb) renderScrapbookPage(jb);
+      });
+    });
+
+    // Also sync journal social feed whenever switching back into journal view
+    const _origRenderScrapbookPage = window.renderScrapbookPage || renderScrapbookPage;
+    if (typeof _origRenderScrapbookPage === 'function') {
+      renderScrapbookPage = function(jb) {
+        _origRenderScrapbookPage(jb);
+        renderJournalSocialFeed(jb);
+      };
+    }
   </script>
 
 </body>
