@@ -813,7 +813,7 @@
               书架
             </button>
             <div class="flex items-center gap-1.5">
-              <button id="btn-manage-stickers" class="px-2.5 py-1.5 rounded-full bg-[#DDF2EF] border-[1.5px] border-[#2E2F34] text-[11px] font-bold">+ 自定义贴纸</button>
+              <button id="btn-manage-stickers" class="hidden px-2.5 py-1.5 rounded-full bg-[#DDF2EF] border-[1.5px] border-[#2E2F34] text-[11px] font-bold">+ 自定义贴纸</button>
               <button id="btn-change-cover" class="px-2.5 py-1.5 rounded-full bg-white border-[1.5px] border-[#2E2F34] text-[11px] font-bold">换封面</button>
               <button id="btn-delete-active-book" title="删除这本记录本" class="w-7 h-7 rounded-full bg-[#FFF2F2] border-[1.5px] border-[#C95C5C] text-[#C95C5C] flex items-center justify-center hover:bg-[#FFE4E4] transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               <button id="btn-quick-log-today" class="px-2.5 py-1.5 rounded-full bg-[#2E2F34] text-white text-[11px] font-bold">+ 记一条</button>
@@ -1082,6 +1082,18 @@
               <span class="text-[10px] text-[#7E8088]">点击日期查看/补记</span>
             </div>
             <div id="book-sticker-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+            <!-- v25: Social Feed Diary Skin Switcher -->
+            <div class="pt-1 space-y-2">
+              <div id="diary-mode-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+                <button type="button" data-diary-mode="orig" class="st-chip active">原始手账</button>
+                <button type="button" data-diary-mode="qzone" class="st-chip">QQ空间说说</button>
+                <button type="button" data-diary-mode="twitter" class="st-chip">推特 / X</button>
+                <button type="button" data-diary-mode="xhs" class="st-chip">小红书</button>
+                <button type="button" data-diary-mode="weibo" class="st-chip">微博</button>
+                <button type="button" data-diary-mode="moments" class="st-chip">朋友圈</button>
+              </div>
+              <div id="book-social-feed" class="hidden space-y-2.5"></div>
+            </div>
           </div>
           </div>
         </div>
@@ -1268,7 +1280,7 @@
           <span class="text-xs font-bold">+ 再记一条（可一天多次）</span>
           <div class="flex items-center gap-2.5">
             <button type="button" id="btn-day-from-lib" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E3EFF9] border border-[#2E2F34]">从贴纸库选</button>
-            <button type="button" id="btn-inline-add-sticker" class="text-[10px] font-bold underline text-[#4E8E88]">+ 新建贴纸</button>
+            <button type="button" id="btn-inline-add-sticker" class="hidden text-[10px] font-bold underline text-[#4E8E88]">+ 新建贴纸</button>
           </div>
         </div>
         <div id="modal-sticker-picker" class="grid grid-cols-4 gap-1.5"></div>
@@ -1441,7 +1453,7 @@
   <div id="modal-food" class="modal-backdrop">
     <div class="modal-sheet space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="brand-font text-base font-bold">拍食物做白边贴纸</h3>
+        <h3 id="modal-food-title" class="brand-font text-base font-bold">拍食物做白边贴纸</h3>
         <button data-close-modal="modal-food" class="p-1.5 rounded-full hover:bg-[#EFF3F6]"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="bg-[#F6F9FA] rounded-2xl p-3 border border-dashed border-[#2E2F34]/40 flex flex-col items-center gap-2">
@@ -1470,10 +1482,26 @@
           <option value="早餐">早餐</option><option value="午餐">午餐</option><option value="晚餐">晚餐</option><option value="加餐">加餐</option>
         </select>
         <input id="food-price" type="number" min="0" placeholder="花费 ¥ (同步记账)" class="px-3 py-2 rounded-xl border border-[#2E2F34]/30" />
-        <input id="food-cal" type="number" value="380" placeholder="热量 kcal" class="px-3 py-2 rounded-xl border border-[#2E2F34]/30" />
-        <input id="food-protein" type="number" value="18" placeholder="蛋白 g" class="px-3 py-2 rounded-xl border border-[#2E2F34]/30" />
-        <input id="food-fat" type="number" value="16" placeholder="脂肪 g" class="px-3 py-2 rounded-xl border border-[#2E2F34]/30" />
-        <input id="food-fiber" type="number" value="6" placeholder="纤维 g" class="px-3 py-2 rounded-xl border border-[#2E2F34]/30" />
+        <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#2E2F34]/30 bg-white">
+          <span class="text-[10.5px] font-bold text-[#6A6E76] shrink-0">热量</span>
+          <input id="food-cal" type="number" value="380" class="flex-1 min-w-0 w-full font-bold text-right bg-transparent outline-none" />
+          <span class="text-[10px] text-[#7E8088] shrink-0">kcal</span>
+        </label>
+        <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#2E2F34]/30 bg-white">
+          <span class="text-[10.5px] font-bold text-[#6A6E76] shrink-0">蛋白</span>
+          <input id="food-protein" type="number" value="18" class="flex-1 min-w-0 w-full font-bold text-right bg-transparent outline-none" />
+          <span class="text-[10px] text-[#7E8088] shrink-0">g</span>
+        </label>
+        <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#2E2F34]/30 bg-white">
+          <span class="text-[10.5px] font-bold text-[#6A6E76] shrink-0">脂肪</span>
+          <input id="food-fat" type="number" value="16" class="flex-1 min-w-0 w-full font-bold text-right bg-transparent outline-none" />
+          <span class="text-[10px] text-[#7E8088] shrink-0">g</span>
+        </label>
+        <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#2E2F34]/30 bg-white">
+          <span class="text-[10.5px] font-bold text-[#6A6E76] shrink-0">纤维</span>
+          <input id="food-fiber" type="number" value="6" class="flex-1 min-w-0 w-full font-bold text-right bg-transparent outline-none" />
+          <span class="text-[10px] text-[#7E8088] shrink-0">g</span>
+        </label>
         <input id="food-note" type="text" placeholder="小心情备注（和谁吃 / 好不好吃 / 碎碎念）" class="col-span-2 px-3 py-2 rounded-xl border border-[#2E2F34]/30" />
       </div>
       <button id="btn-save-food" class="w-full py-2.5 rounded-2xl bg-[#2E2F34] text-white text-sm font-bold">保存贴纸</button>
@@ -1800,12 +1828,26 @@
         </div>
       </div>
       <div>
-        <p class="text-[10px] font-bold text-[#7E8088] mb-1.5">我上传的贴纸（点一下可贴到当前手账页）</p>
+        <div class="flex items-center justify-between mb-1.5">
+          <p class="text-[10px] font-bold text-[#7E8088]">我上传的贴纸（点一下贴到当前页）</p>
+          <button type="button" id="btn-toggle-lib-manage" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#2E2F34]/35 text-[#4A4C52]">管理</button>
+        </div>
         <div id="lib-custom-grid" class="grid grid-cols-4 gap-2 max-h-36 overflow-y-auto pr-1"></div>
       </div>
-      <div>
-        <p class="text-[10px] font-bold text-[#7E8088] mb-1.5">内置美食与可爱元素贴纸</p>
-        <div id="lib-builtin-grid" class="grid grid-cols-4 gap-2 max-h-40 overflow-y-auto pr-1"></div>
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[10px] font-bold text-[#7E8088]">公开可爱贴纸库（点一下直接用）</p>
+        </div>
+        <div id="lib-cat-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-lib-cat="全部" class="st-chip active">全部</button>
+          <button type="button" data-lib-cat="内置" class="st-chip">内置</button>
+          <button type="button" data-lib-cat="美食" class="st-chip">美食</button>
+          <button type="button" data-lib-cat="甜品饮品" class="st-chip">甜品饮品</button>
+          <button type="button" data-lib-cat="可爱动物" class="st-chip">可爱动物</button>
+          <button type="button" data-lib-cat="情绪日常" class="st-chip">情绪日常</button>
+          <button type="button" data-lib-cat="装饰" class="st-chip">装饰</button>
+        </div>
+        <div id="lib-builtin-grid" class="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto pr-1"></div>
       </div>
     </div>
   </div>
@@ -2271,8 +2313,9 @@
                 <h4 class="text-xs font-bold truncate mt-0.5">${esc(f.name)}</h4>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
+                <button data-edit-food="${f.id}" title="编辑这餐" class="text-[#6FAEA8] hover:text-[#2E2F34]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                 <button data-copy-food="${f.id}" title="复制这餐到今天" class="text-[#7E8088] hover:text-[#2E2F34]"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-                <button data-del-food="${f.id}" class="text-[#9FA5AE] hover:text-[#2E2F34]"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <button data-del-food="${f.id}" title="删除这餐" class="text-[#9FA5AE] hover:text-[#2E2F34]"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
             <p class="brand-font text-sm font-bold mt-0.5">${(state.calMode==='hide') ? '<span class="text-xs text-[#8E9299]">已记录 ✨</span>' : `${f.cal} kcal`} ${f.price>0?`<span class="text-[10px] font-normal text-[#7E8088]">· ¥${f.price}</span>`:''}</p>
@@ -2294,6 +2337,33 @@
         const today = state.dietSelectedDate || '2026-12-28';
         state.foodLogs.unshift({ ...orig, id: 'f_' + Date.now(), date: today });
         saveState(); renderDiet(); renderInsights(); toast('已复制这餐到 ' + today);
+      }));
+      el.querySelectorAll('[data-edit-food]').forEach(b => b.addEventListener('click', () => {
+        const f = state.foodLogs.find(x => x.id === b.getAttribute('data-edit-food'));
+        if (!f) return;
+        window.editingFoodId = f.id;
+        pendingFoodImg = f.img;
+        pendingFoodPreset = !!f.isPreset;
+        const prev = document.getElementById('food-preview-img');
+        if (prev) { prev.src = f.img; prev.style.setProperty('--sticker-border', `${f.borderPx ?? 6}px`); }
+        const rng = document.getElementById('sticker-border-range');
+        if (rng) { rng.value = f.borderPx ?? 6; }
+        const bv = document.getElementById('sticker-border-val');
+        if (bv) { bv.textContent = `${f.borderPx ?? 6}px`; }
+        document.getElementById('food-name').value = f.name || '';
+        document.getElementById('food-meal').value = f.meal || '早餐';
+        document.getElementById('food-price').value = f.price > 0 ? f.price : '';
+        document.getElementById('food-cal').value = f.cal ?? 0;
+        document.getElementById('food-protein').value = f.protein ?? 0;
+        document.getElementById('food-fat').value = f.fat ?? 0;
+        document.getElementById('food-fiber').value = f.fiber ?? 0;
+        const noteEl = document.getElementById('food-note');
+        if (noteEl) noteEl.value = f.note || '';
+        const tEl = document.getElementById('modal-food-title');
+        if (tEl) tEl.textContent = '编辑食物记录';
+        const sBtn = document.getElementById('btn-save-food');
+        if (sBtn) sBtn.textContent = '保存修改';
+        openModal('modal-food');
       }));
       if (window.lucide) lucide.createIcons();
     }
@@ -2519,6 +2589,7 @@
           <div class="w-8 h-8">${renderStickerHtml(st)}</div>
           <span class="text-[10px] font-semibold">${esc(st.label)}</span>
         </div>`).join('');
+      if (typeof renderBookSocialFeed === 'function') renderBookSocialFeed(bk);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -3116,11 +3187,33 @@
       const name = document.getElementById('food-name').value.trim() || '美味餐食';
       const meal = document.getElementById('food-meal').value;
       const price = Math.max(0, Number(document.getElementById('food-price').value) || 0);
+      const updatedFields = {
+        meal, name,
+        cal: Number(document.getElementById('food-cal').value)||0,
+        protein: Number(document.getElementById('food-protein').value)||0,
+        fat: Number(document.getElementById('food-fat').value)||0,
+        fiber: Number(document.getElementById('food-fiber').value)||0,
+        price,
+        note: (document.getElementById('food-note')?.value || '').trim(),
+        img: pendingFoodImg,
+        isPreset: pendingFoodPreset,
+        borderPx: Number(document.getElementById('sticker-border-range').value)
+      };
+      if (window.editingFoodId) {
+        const idx = state.foodLogs.findIndex(x => x.id === window.editingFoodId);
+        if (idx !== -1) state.foodLogs[idx] = { ...state.foodLogs[idx], ...updatedFields };
+        window.editingFoodId = null;
+        const tEl = document.getElementById('modal-food-title');
+        if (tEl) tEl.textContent = '拍食物做白边贴纸';
+        const sBtn = document.getElementById('btn-save-food');
+        if (sBtn) sBtn.textContent = '保存贴纸';
+        saveState(); closeModal('modal-food'); renderDiet(); renderInsights();
+        toast('已保存对这餐的修改 ✓');
+        return;
+      }
       state.foodLogs.unshift({
-        id: 'f_'+Date.now(), date: state.dietSelectedDate || '2026-12-28', meal, name,
-        cal: Number(document.getElementById('food-cal').value)||0, protein: Number(document.getElementById('food-protein').value)||0,
-        fat: Number(document.getElementById('food-fat').value)||0, fiber: Number(document.getElementById('food-fiber').value)||0,
-        price, note: (document.getElementById('food-note')?.value || '').trim(), img: pendingFoodImg, isPreset: pendingFoodPreset, borderPx: Number(document.getElementById('sticker-border-range').value),
+        id: 'f_'+Date.now(), date: state.dietSelectedDate || '2026-12-28',
+        ...updatedFields,
         tilt: (Math.random()*4-2).toFixed(1), tape: '#DDF2EF'
       });
       const fDate = state.dietSelectedDate || '2026-12-28';
@@ -3161,7 +3254,7 @@
       const bk = findBookAnywhere(state.activeBookId); if (!bk) return;
       bk.logs.push({
         id: 'l_'+Date.now(), date: selectedCalDate,
-        time: document.getElementById('entry-time-input').value || '12:00',
+        time: document.getElementById('entry-time-input').value || `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`,
         stickerId: selectedStickerId,
         tag: document.getElementById('entry-tag-input').value.trim(),
         note: document.getElementById('entry-note-input').value.trim()
@@ -4640,15 +4733,70 @@
       const builtinEl = document.getElementById('lib-builtin-grid');
       customEl.innerHTML = state.stickerLibrary.length ? state.stickerLibrary.map(s => `
         <div class="relative p-1.5 rounded-2xl border border-[#DCE2E7] bg-[#F8FAFB] flex flex-col items-center gap-1">
-          <button type="button" data-lib-del="${s.id}" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#2E2F34] text-white text-[9px] leading-none">×</button>
-          <button type="button" data-lib-split="${s.id}" title="把这张合集图拆成多张独立贴纸" class="absolute -top-1 -left-1 px-1.5 h-4 rounded-full bg-[#FDF3D7] border border-[#2E2F34]/50 text-[8px] font-bold leading-none">拆</button>
+          ${window.isManagingLibStickers ? `<button type="button" data-lib-del="${s.id}" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#2E2F34] text-white text-[9px] leading-none">×</button>
+          <button type="button" data-lib-split="${s.id}" title="把这张合集图拆成多张独立贴纸" class="absolute -top-1 -left-1 px-1.5 h-4 rounded-full bg-[#FDF3D7] border border-[#2E2F34]/50 text-[8px] font-bold leading-none">拆</button>` : ''}
           <button type="button" data-lib-use="${s.id}" class="w-full flex flex-col items-center gap-1">
             <img src="${s.val}" class="w-11 h-11 object-contain" style="filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,0.12))" />
             <span class="text-[9px] font-bold truncate w-full text-center">${esc(s.label||'我的贴纸')}</span>
           </button>
         </div>`).join('') : `<p class="col-span-4 text-[10px] text-[#7E8088] text-center py-3">支持一次性多选照片批量存入贴纸库，写手账和记日历都能直接复用。</p>`;
 
-      const builtins = getBuiltinStickers();
+      const pubCat = window.selectedLibCat || '全部';
+      const TW = (hex) => `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/${hex}.png`;
+      const publicStickers = [
+        // 美食
+        { id:'tw_rice', cat:'美食', kind:'img', val:TW('1f35a'), label:'米饭' },
+        { id:'tw_bento', cat:'美食', kind:'img', val:TW('1f371'), label:'便当' },
+        { id:'tw_ramen', cat:'美食', kind:'img', val:TW('1f35c'), label:'拉面' },
+        { id:'tw_sushi', cat:'美食', kind:'img', val:TW('1f363'), label:'寿司' },
+        { id:'tw_egg', cat:'美食', kind:'img', val:TW('1f373'), label:'荷包蛋' },
+        { id:'tw_bread', cat:'美食', kind:'img', val:TW('1f35e'), label:'吐司' },
+        { id:'tw_croissant', cat:'美食', kind:'img', val:TW('1f950'), label:'可颂' },
+        { id:'tw_salad', cat:'美食', kind:'img', val:TW('1f957'), label:'沙拉' },
+        { id:'tw_avocado', cat:'美食', kind:'img', val:TW('1f951'), label:'牛油果' },
+        { id:'tw_strawberry', cat:'美食', kind:'img', val:TW('1f353'), label:'草莓' },
+        { id:'tw_peach', cat:'美食', kind:'img', val:TW('1f351'), label:'水蜜桃' },
+        { id:'tw_cherry', cat:'美食', kind:'img', val:TW('1f352'), label:'樱桃' },
+        // 甜品饮品
+        { id:'tw_milk', cat:'甜品饮品', kind:'img', val:TW('1f95b'), label:'牛奶' },
+        { id:'tw_boba', cat:'甜品饮品', kind:'img', val:TW('1f9cb'), label:'奶茶' },
+        { id:'tw_coffee', cat:'甜品饮品', kind:'img', val:TW('2615'), label:'咖啡' },
+        { id:'tw_matcha', cat:'甜品饮品', kind:'img', val:TW('1f375'), label:'热茶' },
+        { id:'tw_cake', cat:'甜品饮品', kind:'img', val:TW('1f370'), label:'草莓蛋糕' },
+        { id:'tw_cupcake', cat:'甜品饮品', kind:'img', val:TW('1f9c1'), label:'纸杯蛋糕' },
+        { id:'tw_pudding', cat:'甜品饮品', kind:'img', val:TW('1f36e'), label:'布丁' },
+        { id:'tw_icecream', cat:'甜品饮品', kind:'img', val:TW('1f366'), label:'冰淇淋' },
+        // 可爱动物
+        { id:'tw_rabbit', cat:'可爱动物', kind:'img', val:TW('1f430'), label:'小兔' },
+        { id:'tw_cat', cat:'可爱动物', kind:'img', val:TW('1f431'), label:'小猫' },
+        { id:'tw_dog', cat:'可爱动物', kind:'img', val:TW('1f436'), label:'小狗' },
+        { id:'tw_bear', cat:'可爱动物', kind:'img', val:TW('1f43b'), label:'小熊' },
+        { id:'tw_panda', cat:'可爱动物', kind:'img', val:TW('1f43c'), label:'熊猫' },
+        { id:'tw_chick', cat:'可爱动物', kind:'img', val:TW('1f424'), label:'小鸡' },
+        { id:'tw_duck', cat:'可爱动物', kind:'img', val:TW('1f986'), label:'小鸭' },
+        { id:'tw_hamster', cat:'可爱动物', kind:'img', val:TW('1f439'), label:'仓鼠' },
+        // 情绪日常
+        { id:'tw_sleep', cat:'情绪日常', kind:'img', val:TW('1f634'), label:'犯困' },
+        { id:'tw_smile', cat:'情绪日常', kind:'img', val:TW('1f60a'), label:'开心' },
+        { id:'tw_loveface', cat:'情绪日常', kind:'img', val:TW('1f970'), label:'幸福' },
+        { id:'tw_tired', cat:'情绪日常', kind:'img', val:TW('1f971'), label:'打哈欠' },
+        { id:'tw_cry', cat:'情绪日常', kind:'img', val:TW('1f97a'), label:'委屈' },
+        { id:'tw_book', cat:'情绪日常', kind:'img', val:TW('1f4d6'), label:'阅读' },
+        { id:'tw_music', cat:'情绪日常', kind:'img', val:TW('1f3a7'), label:'听歌' },
+        { id:'tw_camera', cat:'情绪日常', kind:'img', val:TW('1f4f8'), label:'拍照' },
+        // 装饰
+        { id:'tw_ribbon', cat:'装饰', kind:'img', val:TW('1f380'), label:'蝴蝶结' },
+        { id:'tw_sparkle', cat:'装饰', kind:'img', val:TW('2728'), label:'闪闪' },
+        { id:'tw_flower', cat:'装饰', kind:'img', val:TW('1f338'), label:'樱花' },
+        { id:'tw_clover', cat:'装饰', kind:'img', val:TW('1f340'), label:'四叶草' },
+        { id:'tw_cloud', cat:'装饰', kind:'img', val:TW('2601'), label:'云朵' },
+        { id:'tw_moon', cat:'装饰', kind:'img', val:TW('1f319'), label:'弯月' },
+        { id:'tw_rainbow', cat:'装饰', kind:'img', val:TW('1f308'), label:'彩虹' },
+        { id:'tw_balloon', cat:'装饰', kind:'img', val:TW('1f388'), label:'气球' }
+      ];
+      const baseBuiltins = getBuiltinStickers().map(s => ({ ...s, cat: '内置' }));
+      const allPool = [...baseBuiltins, ...publicStickers];
+      const builtins = pubCat === '全部' ? allPool : allPool.filter(s => s.cat === pubCat);
       builtinEl.innerHTML = builtins.map(s => `
         <button type="button" data-lib-bi="${s.id}" class="p-1.5 rounded-2xl border border-[#DCE2E7] bg-[#F8FAFB] hover:border-[#2E2F34] flex flex-col items-center gap-1">
           ${s.kind==='img'?`<img src="${s.val}" class="w-10 h-10 object-contain" style="filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,0.12))" />`:`<span class="text-2xl leading-none py-1">${esc(s.val)}</span>`}
@@ -4693,6 +4841,7 @@
       customEl.querySelectorAll('[data-lib-del]').forEach(btn => btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const id = btn.getAttribute('data-lib-del');
+        if (!window.confirm('确定要删除这枚贴纸吗？')) return;
         state.stickerLibrary = state.stickerLibrary.filter(x => x.id !== id);
         saveState(); renderStickerLibrary(); toast('已从贴纸库删除');
       }));
@@ -6131,6 +6280,161 @@
         toast(`已把「${title}」画到环形表盘上`);
       });
     }
+
+    // Category tab switching for public cute Twemoji sticker pack
+    document.querySelectorAll('[data-lib-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.selectedLibCat = btn.getAttribute('data-lib-cat');
+        document.querySelectorAll('[data-lib-cat]').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        renderStickerLibrary();
+      });
+    });
+
+    // ===== v25: Sticker Manage Toggle + Social Feed Diary Modes (QZone / Twitter / XHS / Weibo / Moments) =====
+    window.isManagingLibStickers = false;
+    const libManageBtn = document.getElementById('btn-toggle-lib-manage');
+    if (libManageBtn) {
+      libManageBtn.addEventListener('click', () => {
+        window.isManagingLibStickers = !window.isManagingLibStickers;
+        libManageBtn.textContent = window.isManagingLibStickers ? '完成' : '管理';
+        libManageBtn.className = window.isManagingLibStickers
+          ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#2E2F34] text-white border border-[#2E2F34]'
+          : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#2E2F34]/35 text-[#4A4C52]';
+        renderStickerLibrary();
+      });
+    }
+
+    function renderBookSocialFeed(bk) {
+      const mode = (state && state.diaryViewMode) || 'orig';
+      const feedEl = document.getElementById('book-social-feed');
+      const gridWrap = document.getElementById('calendar-days-grid');
+      if (!feedEl) return;
+      document.querySelectorAll('[data-diary-mode]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-diary-mode') === mode);
+      });
+      if (mode === 'orig') {
+        feedEl.classList.add('hidden');
+        feedEl.innerHTML = '';
+        return;
+      }
+      feedEl.classList.remove('hidden');
+      const logs = [...(bk.logs || [])].sort((a, b) => (b.date + ' ' + b.time).localeCompare(a.date + ' ' + a.time));
+      const userName = (state.user && state.user.name) || 'BobiDay';
+      const avatarChar = (userName[0] || 'B').toUpperCase();
+      if (!logs.length) {
+        feedEl.innerHTML = `<div class="k-card p-5 text-center text-xs text-[#7E8088]">这个本子还没有记录哦，点右上角「+ 记一条」发第一条动态吧～</div>`;
+        return;
+      }
+      feedEl.innerHTML = logs.map(l => {
+        const st = getSticker(bk, l.stickerId);
+        const stHtml = st ? `<div class="w-12 h-12 shrink-0">${renderStickerHtml(st)}</div>` : '';
+        const text = esc(l.note || l.tag || '今日记录');
+        const dtStr = `${esc(l.date)} ${esc(l.time || '')}`.trim();
+        const tagBadge = l.tag ? `<span class="text-[10px] font-semibold">#${esc(l.tag)}</span>` : '';
+
+        if (mode === 'qzone') {
+          return `<div class="rounded-2xl bg-[#F2F7FD] border border-[#C9DCF2] p-3 space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="w-9 h-9 rounded-full bg-[#4A90E2] text-white font-bold flex items-center justify-center text-sm">${esc(avatarChar)}</div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-[#2D5E9E]">${esc(userName)}</p>
+                <p class="text-[10px] text-[#7D8FA3]">${dtStr} · 来自 BobiDay 空间</p>
+              </div>
+              <button type="button" data-sf-open="${esc(l.date)}" class="text-[10px] text-[#2D5E9E] font-bold">查看</button>
+            </div>
+            <div class="flex items-start gap-2.5 pl-1">
+              ${stHtml}
+              <p class="text-xs text-[#2E3440] leading-relaxed flex-1">${text} ${tagBadge ? `<span class="text-[#2D5E9E]">${tagBadge}</span>` : ''}</p>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-[#DCE8F5] text-[10px] text-[#6B7E94]">
+              <span>👍 赞 · 💬 评论 · ↪ 转发</span>
+              <span>浏览 1 次</span>
+            </div>
+          </div>`;
+        }
+        if (mode === 'twitter') {
+          return `<div class="rounded-2xl bg-white border border-[#E6ECF0] p-3 flex items-start gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-[#1D9BF0] text-white font-bold flex items-center justify-center text-sm shrink-0">${esc(avatarChar)}</div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-center gap-1.5 text-xs">
+                <span class="font-bold text-[#0F1419]">${esc(userName)}</span>
+                <span class="text-[#536471] text-[10.5px]">@bobiday · ${dtStr}</span>
+              </div>
+              <p class="text-xs text-[#0F1419] leading-relaxed">${text}</p>
+              <div class="flex items-center gap-2 pt-0.5">${stHtml}${tagBadge ? `<span class="text-[10px] text-[#1D9BF0]">${tagBadge}</span>` : ''}</div>
+              <div class="flex items-center justify-between pr-4 pt-1 text-[11px] text-[#536471]">
+                <span>💬 1</span><span>🔁 0</span><span>🤍 1</span><span>🔖</span>
+              </div>
+            </div>
+          </div>`;
+        }
+        if (mode === 'xhs') {
+          return `<div class="rounded-2xl bg-white border border-[#F0E6E8] shadow-sm overflow-hidden">
+            <div class="bg-[#FFF6F7] px-3 py-3 flex items-center gap-3">
+              ${stHtml}
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-[#2E2F34] leading-snug">${text}</p>
+                <div class="flex flex-wrap gap-1 mt-1.5">
+                  <span class="text-[9.5px] px-1.5 py-0.5 rounded-full bg-white text-[#FF2442] font-bold">#${esc(bk.title)}</span>
+                  ${l.tag ? `<span class="text-[9.5px] px-1.5 py-0.5 rounded-full bg-white text-[#FF2442] font-bold">#${esc(l.tag)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="px-3 py-2 flex items-center justify-between text-[10px] text-[#666]">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-[#FF2442] text-white inline-flex items-center justify-center text-[8px] font-bold">${esc(avatarChar)}</span>
+                <span class="font-semibold">${esc(userName)}</span>
+                <span class="text-[#999]">· ${dtStr}</span>
+              </div>
+              <span class="text-[#FF2442] font-bold">♥ 收藏</span>
+            </div>
+          </div>`;
+        }
+        if (mode === 'weibo') {
+          return `<div class="rounded-2xl bg-white border border-[#F2E3D5] p-3 space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="w-9 h-9 rounded-full bg-[#FF8200] text-white font-bold flex items-center justify-center text-sm">${esc(avatarChar)}</div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-[#EB7350]">${esc(userName)}</p>
+                <p class="text-[10px] text-[#939393]">${dtStr} · 来自 BobiDay 客户端</p>
+              </div>
+            </div>
+            <p class="text-xs text-[#333] leading-relaxed">${tagBadge ? `<span class="text-[#EB7350]">${tagBadge}</span> ` : ''}${text}</p>
+            <div class="flex items-center gap-2">${stHtml}</div>
+            <div class="grid grid-cols-3 text-center pt-1.5 border-t border-[#F4ECE4] text-[10px] text-[#808080]">
+              <span>↗ 转发</span><span>💬 评论</span><span>👍 赞</span>
+            </div>
+          </div>`;
+        }
+        // WeChat Moments (朋友圈)
+        return `<div class="rounded-2xl bg-white border border-[#EBEBEB] p-3 flex items-start gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-[#576B95] text-white font-bold flex items-center justify-center text-sm shrink-0">${esc(avatarChar)}</div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <p class="text-xs font-bold text-[#576B95]">${esc(userName)}</p>
+            <p class="text-xs text-[#191919] leading-relaxed">${text}</p>
+            <div class="flex items-center gap-2">${stHtml}</div>
+            <div class="flex items-center justify-between text-[10px] text-[#999999]">
+              <span>${dtStr}</span>
+              <span class="px-1.5 py-0.5 rounded bg-[#F7F7F7] text-[#576B95] font-bold">··</span>
+            </div>
+            <div class="bg-[#F7F7F7] rounded-lg px-2 py-1 text-[10px] text-[#576B95]">♡ ${esc(userName)}${l.tag ? ` · ${esc(l.tag)}` : ''}</div>
+          </div>
+        </div>`;
+      }).join('');
+      feedEl.querySelectorAll('[data-sf-open]').forEach(btn => btn.addEventListener('click', () => {
+        openDayDetail(bk, btn.getAttribute('data-sf-open'));
+      }));
+    }
+
+    document.querySelectorAll('[data-diary-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.diaryViewMode = btn.getAttribute('data-diary-mode');
+        saveState();
+        const bk = findBookAnywhere(state.activeBookId);
+        if (bk && !bk.isJournalBook) renderBookSocialFeed(bk);
+      });
+    });
   </script>
 
 </body>
