@@ -1,0 +1,18 @@
+{
+  "name": "BobiDay · 韩系贴纸手账与计划表",
+  "short_name": "BobiDay",
+  "description": "支持饮食贴纸、日历记录本、拼贴日记本、计划表、记账与周/月/年总结，支持游客本地模式与邮箱验证登录。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F9FB",
+  "theme_color": "#DDF2EF",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
