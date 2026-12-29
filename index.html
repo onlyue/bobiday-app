@@ -9,7 +9,10 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@500;600;700&family=Long+Cang&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&family=ZCOOL+KuaiLe&family=ZCOOL+XiaoWei&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.1.0/style.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
   <style>
     :root {
       --bg-page: #F6F9FA;
@@ -298,6 +301,15 @@
     .jfont-mono   { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; letter-spacing: 0.01em; }
     .jfont-poster { font-family: "Noto Sans SC", sans-serif; font-weight: 800; letter-spacing: 0.04em; }
     .jfont-kaiti  { font-family: "STKaiti", "KaiTi", "BiauKai", "Noto Serif SC", serif; font-style: italic; }
+    .jfont-wenkai   { font-family: "LXGW WenKai Screen", "LXGW WenKai", "Kaiti SC", "STKaiti", serif; }
+    .jfont-kuaile   { font-family: "ZCOOL KuaiLe", "Fredoka", "Noto Sans SC", cursive; letter-spacing: 0.02em; }
+    .jfont-mashan   { font-family: "Ma Shan Zheng", "Kaiti SC", "STKaiti", cursive; letter-spacing: 0.03em; }
+    .jfont-longcang { font-family: "Long Cang", "Caveat", "Kaiti SC", cursive; letter-spacing: 0.02em; }
+    .jfont-xiaowei  { font-family: "ZCOOL XiaoWei", "Noto Serif SC", serif; }
+    .jfont-zhimang  { font-family: "Zhi Mang Xing", "Kaiti SC", cursive; letter-spacing: 0.03em; }
+    body.use-app-font { font-family: var(--app-font-family, "Noto Sans SC"), -apple-system, BlinkMacSystemFont, sans-serif; }
+    body.use-app-font button, body.use-app-font input, body.use-app-font textarea, body.use-app-font select { font-family: inherit; }
+    .tt-preview-card { transition: all 0.2s ease; }
 
     /* ===== COVER TEXTURE OVERLAYS ===== */
     .tex-overlay {
@@ -863,11 +875,13 @@
                   <label title="上传自定义字体文件(.ttf/.otf/.woff/.woff2)" class="cursor-pointer px-2 py-1 rounded-xl bg-[#F2F6F9] border border-dashed border-[#2E2F34]/50 text-[10px] font-bold whitespace-nowrap">
                     <input id="jb-font-upload" type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" />+字体
                   </label>
+                  <button id="btn-apply-app-font" type="button" title="把当前选中的字体应用到整个软件界面" class="px-2 py-1 rounded-xl bg-[#EEF8F6] border border-[#2E2F34]/50 text-[10px] font-bold whitespace-nowrap">设全局</button>
                 </div>
                 <div class="flex gap-1">
                   <button id="btn-toggle-drag-text" class="px-2 py-1 rounded-xl bg-white border border-[#2E2F34] text-[10px] font-bold">拖动文字</button>
                   <button id="btn-toggle-jb-edit" class="px-2 py-1 rounded-xl bg-white border border-[#2E2F34] text-[10px] font-bold">改文字</button>
                   <button id="btn-open-jb-history" class="px-2 py-1 rounded-xl bg-[#E3EFF9] border border-[#2E2F34] text-[10px] font-bold">留痕</button>
+                  <button id="btn-export-scrap-png" type="button" class="px-2 py-1 rounded-xl bg-[#FDF3D7] border border-[#2E2F34] text-[10px] font-bold">存图</button>
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E6EAEF]">
@@ -1706,6 +1720,70 @@
         <p class="text-[10px] font-bold text-[#7E8088] mb-1.5">内置美食与可爱元素贴纸</p>
         <div id="lib-builtin-grid" class="grid grid-cols-4 gap-2 max-h-40 overflow-y-auto pr-1"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- nosh-style Custom Daily Calorie Goal Modal -->
+  <div id="modal-cal-goal" class="modal-backdrop">
+    <div class="modal-sheet space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="brand-font text-base font-bold">自定义每日热量目标</h3>
+        <button data-close-modal="modal-cal-goal" class="p-1.5 rounded-full hover:bg-[#EFF3F6]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-[11px] text-[#666870]">温和陪伴记录，吃超了也不会亮红灯制造焦虑～</p>
+      <input id="cal-goal-input" type="number" min="800" max="5000" step="50" class="w-full px-3 py-2.5 rounded-xl border border-[#2E2F34] text-base font-bold" />
+      <button id="btn-save-cal-goal" type="button" class="w-full py-2.5 rounded-2xl bg-[#2E2F34] text-white text-sm font-bold">保存目标</button>
+    </div>
+  </div>
+
+  <!-- Tinytype (排版小动物) 1:1 3-Step Auto-Typeset Card Modal -->
+  <div id="modal-tinytype" class="modal-backdrop">
+    <div class="modal-sheet space-y-3 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="brand-font text-base font-bold">✨ 排版小动物 · 自动排卡片</h3>
+          <p class="text-[10px] text-[#7E8088]">写好了 → 选风格和手写字体 → 排好了自动收进纸箱</p>
+        </div>
+        <button data-close-modal="modal-tinytype" class="p-1.5 rounded-full hover:bg-[#EFF3F6]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- Live Visual Preview Card -->
+      <div id="tt-live-preview" class="tt-preview-card rounded-2xl border-[1.5px] border-[#2E2F34] p-3.5 bg-[#EEF8F6] space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="tt-prev-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#2E2F34]/30">🐱 薄荷小猫纸箱</span>
+          <span id="tt-prev-date" class="text-[10px] font-semibold opacity-70">12.29</span>
+        </div>
+        <div id="tt-prev-title" class="text-sm font-bold leading-snug jfont-wenkai">今天的小确幸</div>
+        <div id="tt-prev-body" class="text-[11.5px] leading-relaxed whitespace-pre-line opacity-90 jfont-wenkai">写下你的心情、碎碎念或美食日记，这里会实时变成好看的卡片～</div>
+        <div id="tt-prev-photo-wrap" class="hidden pt-1">
+          <img id="tt-prev-photo" src="" class="w-20 h-20 object-cover rounded-xl border-2 border-white shadow-sm" />
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <input id="tt-title" type="text" placeholder="卡片标题（如：今日份治愈美食）" class="w-full px-3 py-2 rounded-xl border border-[#2E2F34]/40 text-xs font-bold bg-white" />
+        <textarea id="tt-body" rows="3" placeholder="只管写字，换行会自动拆成多个好看的便签段…" class="w-full px-3 py-2 rounded-xl border border-[#2E2F34]/40 text-xs leading-relaxed bg-white"></textarea>
+        <div class="flex items-center gap-2">
+          <select id="tt-font-select" class="flex-1 text-[11px] font-semibold px-2.5 py-2 rounded-xl border border-[#2E2F34]/40 bg-white outline-none"></select>
+          <label class="cursor-pointer px-3 py-2 rounded-xl bg-[#F2F6F9] border border-dashed border-[#2E2F34]/50 text-[11px] font-bold whitespace-nowrap">
+            <input id="tt-photo-input" type="file" accept="image/*" class="hidden" />+ 配图
+          </label>
+          <button id="btn-tt-clear-photo" type="button" class="hidden px-2.5 py-2 rounded-xl bg-white border border-[#2E2F34]/30 text-[10px] font-bold">去图</button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <p class="text-[10.5px] font-bold text-[#4A4C52]">选择小动物风格（自动配色 + 专属纸箱）：</p>
+        <div id="tt-style-grid" class="grid grid-cols-3 gap-1.5 text-[10.5px] font-bold">
+          <button type="button" data-tt-style="mint_cat" class="py-2 rounded-xl bg-[#EEF8F6] border-[1.5px] border-[#2E2F34]">🐱 薄荷小猫</button>
+          <button type="button" data-tt-style="cream_bear" class="py-2 rounded-xl bg-[#FBF7EE] border border-[#2E2F34]/30">🐻 奶油小熊</button>
+          <button type="button" data-tt-style="kraft_bun" class="py-2 rounded-xl bg-[#F6F2EB] border border-[#2E2F34]/30">🐰 牛皮小兔</button>
+          <button type="button" data-tt-style="sky_dog" class="py-2 rounded-xl bg-[#F0F6FC] border border-[#2E2F34]/30">🐶 海盐小狗</button>
+          <button type="button" data-tt-style="blush_fox" class="py-2 rounded-xl bg-[#FCF2F5] border border-[#2E2F34]/30">🦊 樱雪小狐</button>
+          <button type="button" data-tt-style="film_duck" class="py-2 rounded-xl bg-[#26282E] text-white border border-[#2E2F34]/30">🦆 胶片小鸭</button>
+        </div>
+      </div>
+      <button id="btn-tt-generate" type="button" class="w-full py-2.5 rounded-2xl bg-[#2E2F34] text-white text-sm font-bold">排好了！加入手账本</button>
     </div>
   </div>
 
@@ -3592,14 +3670,35 @@
     }
 
     const BUILTIN_FONTS = [
-      { id: 'jfont-sans',   name: '清晰黑体' },
-      { id: 'jfont-round',  name: '软萌圆体' },
-      { id: 'jfont-serif',  name: '优雅宋体' },
-      { id: 'jfont-hand',   name: '手写楷体' },
-      { id: 'jfont-mono',   name: '复古打字机' },
-      { id: 'jfont-poster', name: '海报粗黑' },
-      { id: 'jfont-kaiti',  name: '轻盈斜楷' }
+      { id: 'jfont-wenkai',   name: '霞鹜文楷·手写' },
+      { id: 'jfont-kuaile',   name: '站酷快乐·Q萌' },
+      { id: 'jfont-longcang', name: '龙藏体·纤细手写' },
+      { id: 'jfont-mashan',   name: '马善政·毛笔手写' },
+      { id: 'jfont-xiaowei',  name: '站酷小薇·温柔' },
+      { id: 'jfont-zhimang',  name: '志莽行书·手账' },
+      { id: 'jfont-sans',     name: '清晰黑体' },
+      { id: 'jfont-round',    name: '软萌圆体' },
+      { id: 'jfont-serif',    name: '优雅宋体' },
+      { id: 'jfont-hand',     name: '系统楷体' },
+      { id: 'jfont-mono',     name: '复古打字机' },
+      { id: 'jfont-poster',   name: '海报粗黑' },
+      { id: 'jfont-kaiti',    name: '轻盈斜楷' }
     ];
+    const APP_FONT_FAMILY_MAP = {
+      'jfont-wenkai':   '"LXGW WenKai Screen", "LXGW WenKai", "Kaiti SC", serif',
+      'jfont-kuaile':   '"ZCOOL KuaiLe", "Fredoka", "Noto Sans SC", cursive',
+      'jfont-longcang': '"Long Cang", "Caveat", "Kaiti SC", cursive',
+      'jfont-mashan':   '"Ma Shan Zheng", "Kaiti SC", cursive',
+      'jfont-xiaowei':  '"ZCOOL XiaoWei", "Noto Serif SC", serif',
+      'jfont-zhimang':  '"Zhi Mang Xing", "Kaiti SC", cursive',
+      'jfont-sans':     '"Noto Sans SC", -apple-system, sans-serif',
+      'jfont-round':    '"Fredoka", "PingFang SC", "Noto Sans SC", sans-serif',
+      'jfont-serif':    '"Noto Serif SC", Georgia, serif',
+      'jfont-hand':     '"Kaiti SC", "STKaiti", "KaiTi", serif',
+      'jfont-mono':     '"JetBrains Mono", Consolas, monospace',
+      'jfont-poster':   '"Noto Sans SC", sans-serif',
+      'jfont-kaiti':    '"STKaiti", "KaiTi", serif'
+    };
 
     const SCRAP_TEMPLATES = [
       { id: 'torn',     name: '撕纸拼贴', rec: '周总结' },
@@ -5008,7 +5107,54 @@
       renderAccount(); renderDiet(); if (window.lucide) lucide.createIcons();
     });
 
-    // ===== v19: nosh (诺西) + Tinytype (排版小动物) + Lock/Save =====
+    // ===== v20: Fixed Lock/Unlock + 1:1 Tinytype Live Card + Handwritten Global Font + html2canvas Export + Confetti =====
+    function applyAppFont(fontId) {
+      const f = fontId || 'jfont-sans';
+      if (f === 'jfont-sans') {
+        document.body.classList.remove('use-app-font');
+        document.body.style.removeProperty('--app-font-family');
+      } else {
+        let fam = APP_FONT_FAMILY_MAP[f];
+        if (!fam && state.customFonts) {
+          const cf = state.customFonts.find(x => x.id === f);
+          if (cf) fam = `"${cf.family}", "Noto Sans SC", sans-serif`;
+        }
+        document.body.style.setProperty('--app-font-family', fam || '"Noto Sans SC", sans-serif');
+        document.body.classList.add('use-app-font');
+      }
+      state.appFont = f;
+    }
+
+    function gentleConfetti() {
+      try {
+        if (typeof window.confetti === 'function') {
+          window.confetti({
+            particleCount: 38,
+            spread: 60,
+            origin: { y: 0.7 },
+            colors: ['#7EC4BD', '#8FB8DE', '#F6D58E', '#F2B5C4', '#DDF2EF']
+          });
+        }
+      } catch (e) {}
+    }
+
+    // Apply saved global font on load
+    if (state && state.appFont) applyAppFont(state.appFont);
+
+    // Apply currently selected journal font to whole app
+    const applyAppFontBtn = document.getElementById('btn-apply-app-font');
+    if (applyAppFontBtn) {
+      applyAppFontBtn.addEventListener('click', () => {
+        const sel = document.getElementById('jb-font-select');
+        const fid = (sel && sel.value) || 'jfont-wenkai';
+        applyAppFont(fid);
+        saveState();
+        const found = (typeof BUILTIN_FONTS !== 'undefined' ? BUILTIN_FONTS : []).find(x => x.id === fid);
+        toast(fid === 'jfont-sans' ? '已恢复默认清晰黑体' : `已设为全站字体：${found ? found.name : '手写字体'} ✨`);
+      });
+    }
+
+    // nosh: calorie display mode (eaten / remain / hide) + custom goal
     const calModeBtn = document.getElementById('btn-cal-mode');
     if (calModeBtn) {
       calModeBtn.addEventListener('click', () => {
@@ -5022,17 +5168,23 @@
     const editCalBtn = document.getElementById('btn-edit-cal-goal');
     if (editCalBtn) {
       editCalBtn.addEventListener('click', () => {
-        document.getElementById('cal-goal-input').value = state.calGoal || 1800;
+        const inp = document.getElementById('cal-goal-input');
+        if (inp) inp.value = state.calGoal || 1800;
         openModal('modal-cal-goal');
       });
     }
-    document.getElementById('btn-save-cal-goal').addEventListener('click', () => {
-      const v = Math.max(800, Math.min(5000, Number(document.getElementById('cal-goal-input').value) || 1800));
-      state.calGoal = v;
-      saveState(); closeModal('modal-cal-goal'); renderDiet(); toast(`每日目标已设为 ${v} kcal`);
-    });
+    const saveCalBtn = document.getElementById('btn-save-cal-goal');
+    if (saveCalBtn) {
+      saveCalBtn.addEventListener('click', () => {
+        const inp = document.getElementById('cal-goal-input');
+        const v = Math.max(800, Math.min(5000, Number(inp ? inp.value : 1800) || 1800));
+        state.calGoal = v;
+        saveState(); closeModal('modal-cal-goal'); renderDiet();
+        toast(`每日目标已设为 ${v} kcal`);
+      });
+    }
 
-    // Scrapbook Lock / Edit / Save toggle
+    // Scrapbook Lock / Unlock / Save toggle (Fixed!)
     const scrapLockBtn = document.getElementById('btn-scrap-lock');
     if (scrapLockBtn) {
       scrapLockBtn.addEventListener('click', () => {
@@ -5041,19 +5193,126 @@
         saveState();
         const bk = findBookAnywhere(state.activeBookId);
         if (bk && bk.isJournalBook) renderScrapbookPage(bk);
-        toast(window.isScrapLocked ? '已保存并锁定排版（滑动不乱跑）' : '已解锁编辑模式：可拖动贴纸与文字');
+        toast(window.isScrapLocked ? '已保存并锁定排版（滑动不乱跑）' : '已解锁编辑模式：现在可以拖动贴纸和文字啦');
       });
     }
 
-    // Tinytype Auto-Typeset Card modal
+    // Export current scrapbook page as crisp PNG image via html2canvas (public repo utility)
+    const exportPngBtn = document.getElementById('btn-export-scrap-png');
+    if (exportPngBtn) {
+      exportPngBtn.addEventListener('click', async () => {
+        const canvasEl = document.getElementById('scrap-page-canvas') || document.querySelector('.scrap-page');
+        if (!canvasEl) return toast('请先打开一页手账本再存图哦');
+        if (typeof window.html2canvas !== 'function') {
+          return toast('存图组件正在加载中，请稍等 2 秒再点一次（需联网）');
+        }
+        try {
+          toast('正在生成高清卡片图片…');
+          const c = await window.html2canvas(canvasEl, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: null,
+            logging: false
+          });
+          const dataUrl = c.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `BobiDay_card_${Date.now()}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          gentleConfetti();
+          toast('卡片图片已导出！可以去相册/下载里看啦');
+        } catch (err) {
+          toast('导出失败：请检查网络或尝试截图保存');
+        }
+      });
+    }
+
+    // Tinytype (排版小动物) 1:1 3-step live auto-typeset modal
+    const TT_PRESETS = {
+      mint_cat:   { bg: 'mint_dot',    tpl: 'torn',     font: 'jfont-wenkai',   tag: '薄荷小猫纸箱', badge: '🐱 薄荷小猫纸箱', cardBg: '#EEF8F6', textColor: '#2E2F34', st: 'food_matcha' },
+      cream_bear: { bg: 'cream_grid',  tpl: 'post',     font: 'jfont-kuaile',   tag: '奶油小熊纸箱', badge: '🐻 奶油小熊纸箱', cardBg: '#FBF7EE', textColor: '#2E2F34', st: 'food_avocado' },
+      kraft_bun:  { bg: 'kraft_light', tpl: 'poster',   font: 'jfont-xiaowei',  tag: '牛皮小兔纸箱', badge: '🐰 牛皮小兔纸箱', cardBg: '#F6F2EB', textColor: '#2E2F34', st: 'food_salmon' },
+      sky_dog:    { bg: 'sea_stripe',  tpl: 'cloud',    font: 'jfont-longcang', tag: '海盐小狗纸箱', badge: '🐶 海盐小狗纸箱', cardBg: '#F0F6FC', textColor: '#2E2F34', st: 'food_avocado' },
+      blush_fox:  { bg: 'blush_dot',   tpl: 'polaroid', font: 'jfont-mashan',   tag: '樱雪小狐纸箱', badge: '🦊 樱雪小狐纸箱', cardBg: '#FCF2F5', textColor: '#2E2F34', st: 'food_matcha' },
+      film_duck:  { bg: 'film_dark',   tpl: 'mag',      font: 'jfont-zhimang',  tag: '胶片小鸭纸箱', badge: '🦆 胶片小鸭纸箱', cardBg: '#26282E', textColor: '#F5F7FA', st: 'food_salmon' }
+    };
     let ttSelectedStyle = 'mint_cat';
+    let ttPhotoDataUrl = '';
+
+    function refreshTtPreview() {
+      const preset = TT_PRESETS[ttSelectedStyle] || TT_PRESETS.mint_cat;
+      const prev = document.getElementById('tt-live-preview');
+      const badgeEl = document.getElementById('tt-prev-badge');
+      const dateEl = document.getElementById('tt-prev-date');
+      const titleEl = document.getElementById('tt-prev-title');
+      const bodyEl = document.getElementById('tt-prev-body');
+      const fontSel = document.getElementById('tt-font-select');
+      const fClass = (fontSel && fontSel.value) || preset.font;
+      const tVal = (document.getElementById('tt-title') && document.getElementById('tt-title').value.trim()) || '今天的小确幸';
+      const bVal = (document.getElementById('tt-body') && document.getElementById('tt-body').value.trim()) || '写下你的心情、碎碎念或美食日记，这里会实时变成好看的卡片～';
+      const now = new Date();
+      if (prev) { prev.style.backgroundColor = preset.cardBg; prev.style.color = preset.textColor; }
+      if (badgeEl) { badgeEl.textContent = preset.badge; badgeEl.style.color = '#2E2F34'; }
+      if (dateEl) dateEl.textContent = `${now.getMonth()+1}.${now.getDate()}`;
+      if (titleEl) { titleEl.textContent = tVal; titleEl.className = `text-sm font-bold leading-snug ${fClass}`; }
+      if (bodyEl) { bodyEl.textContent = bVal; bodyEl.className = `text-[11.5px] leading-relaxed whitespace-pre-line opacity-90 ${fClass}`; }
+      const pWrap = document.getElementById('tt-prev-photo-wrap');
+      const pImg = document.getElementById('tt-prev-photo');
+      const clrBtn = document.getElementById('btn-tt-clear-photo');
+      if (pWrap && pImg) {
+        if (ttPhotoDataUrl) {
+          pImg.src = ttPhotoDataUrl;
+          pWrap.classList.remove('hidden');
+          if (clrBtn) clrBtn.classList.remove('hidden');
+        } else {
+          pWrap.classList.add('hidden');
+          if (clrBtn) clrBtn.classList.add('hidden');
+        }
+      }
+    }
+
     const ttOpenBtn = document.getElementById('btn-open-tinytype');
     if (ttOpenBtn) {
       ttOpenBtn.addEventListener('click', () => {
-        document.getElementById('tt-title').value = '';
-        document.getElementById('tt-body').value = '';
+        const tInp = document.getElementById('tt-title');
+        const bInp = document.getElementById('tt-body');
+        const fSel = document.getElementById('tt-font-select');
+        if (tInp) tInp.value = '';
+        if (bInp) bInp.value = '';
+        ttPhotoDataUrl = '';
+        if (fSel && typeof renderFontOptionsHtml === 'function') {
+          fSel.innerHTML = renderFontOptionsHtml();
+          fSel.value = (TT_PRESETS[ttSelectedStyle] || TT_PRESETS.mint_cat).font;
+        }
+        refreshTtPreview();
         openModal('modal-tinytype');
       });
+    }
+    ['tt-title', 'tt-body'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', refreshTtPreview);
+    });
+    const ttFontSel = document.getElementById('tt-font-select');
+    if (ttFontSel) ttFontSel.addEventListener('change', refreshTtPreview);
+    const ttPhotoInp = document.getElementById('tt-photo-input');
+    if (ttPhotoInp) {
+      ttPhotoInp.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          ttPhotoDataUrl = ev.target.result;
+          refreshTtPreview();
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+    }
+    const ttClearPhotoBtn = document.getElementById('btn-tt-clear-photo');
+    if (ttClearPhotoBtn) {
+      ttClearPhotoBtn.addEventListener('click', () => { ttPhotoDataUrl = ''; refreshTtPreview(); });
     }
     document.querySelectorAll('[data-tt-style]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -5064,93 +5323,62 @@
         });
         btn.classList.remove('border', 'border-[#2E2F34]/30');
         btn.classList.add('border-[1.5px]', 'border-[#2E2F34]');
+        const fSel = document.getElementById('tt-font-select');
+        if (fSel && TT_PRESETS[ttSelectedStyle]) fSel.value = TT_PRESETS[ttSelectedStyle].font;
+        refreshTtPreview();
       });
     });
-    const TT_PRESETS = {
-      mint_cat:   { bg: 'mint_dot',    tpl: 'torn',   font: 'jfont-round',  tag: '薄荷小猫 · 自动排版', st: 'food_matcha' },
-      cream_bear: { bg: 'cream_grid',  tpl: 'post',   font: 'jfont-hand',   tag: '奶油小熊 · 自动排版', st: 'food_avocado' },
-      kraft_bun:  { bg: 'kraft_light', tpl: 'poster', font: 'jfont-serif',  tag: '牛皮小兔 · 自动排版', st: 'food_salmon' },
-      sky_dog:    { bg: 'sea_stripe',  tpl: 'cloud',  font: 'jfont-round',  tag: '海盐小狗 · 自动排版', st: 'food_avocado' },
-      blush_fox:  { bg: 'blush_dot',   tpl: 'polaroid',font:'jfont-kaiti',  tag: '樱雪小狐 · 自动排版', st: 'food_matcha' },
-      film_duck:  { bg: 'film_dark',   tpl: 'mag',    font: 'jfont-sans',   tag: '胶片小鸭 · 自动排版', st: 'food_salmon' }
-    };
-    document.getElementById('btn-tt-generate').addEventListener('click', () => {
-      const title = document.getElementById('tt-title').value.trim() || '今日小记';
-      const rawBody = document.getElementById('tt-body').value.trim();
-      if (!rawBody) return toast('先写一点文字再一键排版吧～');
-      const preset = TT_PRESETS[ttSelectedStyle] || TT_PRESETS.mint_cat;
-      const lines = rawBody.split(/\n+/).map(s => s.trim()).filter(Boolean);
-      const b0 = lines[0] || rawBody;
-      const b1 = lines[1] || '今天也要温柔对待自己，好好吃饭、好好休息。';
-      const b2 = lines.slice(2).join(' ') || '记录下这一刻的小心情，未来翻看一定很治愈。';
-      const jb = ensureScrapbook();
-      jb.pages = jb.pages || [];
-      const now = new Date();
-      const stamp = `${now.getMonth()+1}.${now.getDate()}`;
-      jb.pages.push({
-        id: 'pg_' + Date.now(),
-        type: preset.tag,
-        title,
-        stamp,
-        template: preset.tpl,
-        pageBg: preset.bg,
-        font: preset.font,
-        blocks: [b0, b1, b2],
-        stickers: [
-          { id: 'st_' + Date.now(), img: ASSETS[preset.st] || ASSETS.food_avocado, x: 70, y: 74, scale: 0.95, tilt: -5, border: 3, blur: 0 }
-        ],
-        freeTexts: [],
-        revisions: []
+
+    const ttGenBtn = document.getElementById('btn-tt-generate');
+    if (ttGenBtn) {
+      ttGenBtn.addEventListener('click', () => {
+        const tInp = document.getElementById('tt-title');
+        const bInp = document.getElementById('tt-body');
+        const fSel = document.getElementById('tt-font-select');
+        const title = (tInp && tInp.value.trim()) || '今日小记';
+        const rawBody = (bInp && bInp.value.trim()) || '';
+        if (!rawBody) return toast('先写一点文字再一键排版吧～');
+        const preset = TT_PRESETS[ttSelectedStyle] || TT_PRESETS.mint_cat;
+        const chosenFont = (fSel && fSel.value) || preset.font;
+        const lines = rawBody.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        const b0 = lines[0] || rawBody;
+        const b1 = lines[1] || '今天也要温柔对待自己，好好吃饭、好好休息。';
+        const b2 = lines.slice(2).join(' ') || '记录下这一刻的小心情，未来翻看一定很治愈。';
+        const jb = ensureScrapbook();
+        jb.pages = jb.pages || [];
+        const now = new Date();
+        const stamp = `${now.getMonth()+1}.${now.getDate()}`;
+        const stickers = [];
+        if (ttPhotoDataUrl) {
+          stickers.push({ id: 'st_ph_' + Date.now(), img: ttPhotoDataUrl, x: 64, y: 66, scale: 1.05, tilt: -3, border: 5, blur: 0 });
+        } else {
+          stickers.push({ id: 'st_' + Date.now(), img: ASSETS[preset.st] || ASSETS.food_avocado, x: 70, y: 74, scale: 0.95, tilt: -5, border: 3, blur: 0 });
+        }
+        jb.pages.push({
+          id: 'pg_' + Date.now(),
+          type: preset.tag,
+          title,
+          stamp,
+          template: preset.tpl,
+          pageBg: preset.bg,
+          font: chosenFont,
+          blocks: [b0, b1, b2],
+          stickers,
+          freeTexts: [],
+          revisions: []
+        });
+        state.activeBookId = jb.id;
+        state.activeJournalPageIdx = jb.pages.length - 1;
+        window.isScrapLocked = true;
+        saveState();
+        closeModal('modal-tinytype');
+        renderBooks();
+        gentleConfetti();
+        toast(`排好了！已收进「${preset.tag}」✨`);
       });
-      state.activeBookId = jb.id;
-      window.isScrapLocked = true;
-      saveState();
-      closeModal('modal-tinytype');
-      renderBooks();
-      toast('排好了！已生成并锁定新的一页 ✨');
-    });
+    }
 
   </script>
-
-  <!-- nosh-style Custom Daily Calorie Goal Modal -->
-  <div id="modal-cal-goal" class="modal-backdrop">
-    <div class="modal-sheet space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="brand-font text-base font-bold">自定义每日热量目标</h3>
-        <button data-close-modal="modal-cal-goal" class="p-1.5 rounded-full hover:bg-[#EFF3F6]"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <p class="text-[11px] text-[#666870]">温和陪伴记录，吃超了也不会亮红灯制造焦虑～</p>
-      <input id="cal-goal-input" type="number" min="800" max="5000" step="50" class="w-full px-3 py-2.5 rounded-xl border border-[#2E2F34] text-base font-bold" />
-      <button id="btn-save-cal-goal" class="w-full py-2.5 rounded-2xl bg-[#2E2F34] text-white text-sm font-bold">保存目标</button>
-    </div>
-  </div>
-
-  <!-- Tinytype (排版小动物) Style Auto-Typeset Card Modal -->
-  <div id="modal-tinytype" class="modal-backdrop">
-    <div class="modal-sheet space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="brand-font text-base font-bold">✨ 一键自动排版卡片</h3>
-          <p class="text-[10px] text-[#7E8088]">只管写字选风格，自动排成治愈系电子手账页</p>
-        </div>
-        <button data-close-modal="modal-tinytype" class="p-1.5 rounded-full hover:bg-[#EFF3F6]"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <input id="tt-title" type="text" placeholder="卡片标题（如：今天的小确幸）" class="w-full px-3 py-2 rounded-xl border border-[#2E2F34]/40 text-xs font-bold" />
-      <textarea id="tt-body" rows="4" placeholder="写下你的心情、碎碎念、美食评价或今日小结…" class="w-full px-3 py-2 rounded-xl border border-[#2E2F34]/40 text-xs leading-relaxed"></textarea>
-      <div class="space-y-1">
-        <p class="text-[10.5px] font-bold text-[#4A4C52]">选择小动物风格模板：</p>
-        <div id="tt-style-grid" class="grid grid-cols-3 gap-1.5 text-[10.5px] font-bold">
-          <button type="button" data-tt-style="mint_cat" class="py-2 rounded-xl bg-[#EEF8F6] border-[1.5px] border-[#2E2F34]">🐱 薄荷小猫</button>
-          <button type="button" data-tt-style="cream_bear" class="py-2 rounded-xl bg-[#FBF7EE] border border-[#2E2F34]/30">🐻 奶油小熊</button>
-          <button type="button" data-tt-style="kraft_bun" class="py-2 rounded-xl bg-[#F6F2EB] border border-[#2E2F34]/30">🐰 牛皮小兔</button>
-          <button type="button" data-tt-style="sky_dog" class="py-2 rounded-xl bg-[#F0F6FC] border border-[#2E2F34]/30">🐶 海盐小狗</button>
-          <button type="button" data-tt-style="blush_fox" class="py-2 rounded-xl bg-[#FCF2F5] border border-[#2E2F34]/30">🦊 樱雪小狐</button>
-          <button type="button" data-tt-style="film_duck" class="py-2 rounded-xl bg-[#26282E] text-white border border-[#2E2F34]/30">🦆 胶片小鸭</button>
-        </div>
-      </div>
-      <button id="btn-tt-generate" class="w-full py-2.5 rounded-2xl bg-[#2E2F34] text-white text-sm font-bold">排好了！加入手账本</button>
-    </div>
-  </div>
 
 </body>
 </html>
