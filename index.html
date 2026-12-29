@@ -700,9 +700,9 @@
         <button id="btn-open-token" title="AI Token Key" class="w-8 h-8 rounded-full bg-white border-[1.5px] border-[#2E2F34] flex items-center justify-center text-[#2E2F34] hover:bg-[#E3EFF9] transition">
           <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
         </button>
-        <button id="btn-open-account" class="flex items-center gap-1 pl-1 pr-2.5 py-1 rounded-full bg-[#E3EFF9] border-[1.5px] border-[#2E2F34] text-xs font-bold">
+        <button id="btn-open-account" class="flex items-center gap-1 pl-1 pr-2 py-1 rounded-full bg-[#E3EFF9] border-[1.5px] border-[#2E2F34] text-[11px] font-bold whitespace-nowrap shrink-0">
           <span id="account-avatar" class="w-5 h-5 rounded-full bg-white border border-[#2E2F34] text-[10px] flex items-center justify-center">A</span>
-          <span id="account-label">Aileen</span>
+          <span id="account-label" class="whitespace-nowrap">Aileen</span>
         </button>
       </div>
     </header>
@@ -1454,13 +1454,9 @@
           <button type="button" id="btn-ai-cutout" class="flex-1 py-1.5 rounded-xl bg-[#E3EFF9] border border-[#2E2F34] text-xs font-bold">抠图白边</button>
           <button type="button" id="btn-ai-estimate" class="flex-1 py-1.5 rounded-xl bg-[#DDF2EF] border border-[#2E2F34] text-xs font-bold">AI 识营养</button>
         </div>
-        <div id="food-style-chips" class="w-full flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+        <div id="food-style-chips" class="w-full flex items-center gap-1.5 py-0.5">
           <button type="button" data-food-style="orig" class="st-chip active">原图</button>
-          <button type="button" data-food-style="comic" class="st-chip">漫画描边</button>
-          <button type="button" data-food-style="sketch" class="st-chip">素描线稿</button>
-          <button type="button" data-food-style="pixel" class="st-chip">像素风</button>
-          <button type="button" data-food-style="film" class="st-chip">复古胶片</button>
-          <button type="button" data-food-style="soft" class="st-chip">柔雾日系</button>
+          <button type="button" data-food-style="korean_illus" class="st-chip">韩系柔彩手绘感</button>
         </div>
         <div class="w-full flex items-center gap-2 text-[10px] text-[#7E8088]">
           <span>白边</span>
@@ -1780,19 +1776,27 @@
           </label>
           <input id="lib-sticker-name" type="text" placeholder="名称（可选）" class="w-24 px-2.5 py-2 rounded-xl border border-[#2E2F34]/30 bg-white text-xs outline-none" />
         </div>
-        <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-[#4A4C52]">
-          <label class="flex items-center gap-1.5 cursor-pointer">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold text-[#4A4C52]">
+          <label class="flex items-center gap-1 cursor-pointer">
             <input id="lib-auto-cutout" type="checkbox" checked class="accent-[#2E2F34]" />
-            自动抠图加白边（有 Key 走真抠图，无 Key 本地去纯色底）
+            自动去底+白边
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input id="lib-auto-split" type="checkbox" checked class="accent-[#2E2F34]" />
+            多物体自动拆成独立贴纸
           </label>
         </div>
-        <div id="lib-style-chips" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-          <button type="button" data-lib-style="orig" class="st-chip active">原图</button>
-          <button type="button" data-lib-style="comic" class="st-chip">漫画描边</button>
-          <button type="button" data-lib-style="sketch" class="st-chip">素描线稿</button>
-          <button type="button" data-lib-style="pixel" class="st-chip">像素风</button>
-          <button type="button" data-lib-style="film" class="st-chip">复古胶片</button>
-          <button type="button" data-lib-style="soft" class="st-chip">柔雾日系</button>
+        <div class="flex items-center gap-2 text-[10px] font-bold text-[#6A6E76]">
+          <span class="shrink-0">去底力度</span>
+          <input id="lib-cutout-tol" type="range" min="18" max="78" value="44" class="flex-1 accent-[#2E2F34]" />
+          <span id="lib-cutout-tol-val" class="w-6 text-right">44</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div id="lib-style-chips" class="flex items-center gap-1.5">
+            <button type="button" data-lib-style="orig" class="st-chip active">原图</button>
+            <button type="button" data-lib-style="korean_illus" class="st-chip">韩系柔彩手绘感</button>
+          </div>
+          <span class="text-[9.5px] text-[#7E8088]">杂乱背景建议配 remove.bg Key</span>
         </div>
       </div>
       <div>
@@ -1904,17 +1908,24 @@
           <input id="ring-ev-emoji" type="text" value="⏰" maxlength="4" class="w-10 text-center px-1 py-1.5 rounded-xl border border-[#2E2F34]/30 bg-white text-sm" />
           <input id="ring-ev-title" type="text" placeholder="新增日程（如：喝牛奶 / 练舞 / 午休）" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border border-[#2E2F34]/30 bg-white text-xs font-semibold" />
         </div>
-        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
-          <input id="ring-ev-start" type="time" value="09:00" class="px-2 py-1.5 rounded-xl border border-[#2E2F34]/30 bg-white font-semibold" />
-          <input id="ring-ev-end" type="time" value="10:30" class="px-2 py-1.5 rounded-xl border border-[#2E2F34]/30 bg-white font-semibold" />
-          <select id="ring-ev-cat" class="px-2 py-1.5 rounded-xl border border-[#2E2F34]/30 bg-white font-semibold">
-            <option value="sleep">睡眠 · 蓝</option>
-            <option value="work">通用 · 紫灰</option>
-            <option value="life">生活 · 黄</option>
-            <option value="health" selected>健康 · 绿</option>
-            <option value="food">饮食 · 粉</option>
-          </select>
+        <div class="flex items-center gap-2 text-[11px]">
+          <div class="flex-1 min-w-0 flex items-center gap-1 bg-white border border-[#2E2F34]/30 rounded-xl px-2 py-1">
+            <span class="text-[9.5px] text-[#7E8088] shrink-0">开始</span>
+            <input id="ring-ev-start" type="time" value="09:00" class="flex-1 min-w-0 w-full bg-transparent font-semibold outline-none text-[11px]" />
+          </div>
+          <span class="text-[#7E8088] font-bold shrink-0">～</span>
+          <div class="flex-1 min-w-0 flex items-center gap-1 bg-white border border-[#2E2F34]/30 rounded-xl px-2 py-1">
+            <span class="text-[9.5px] text-[#7E8088] shrink-0">结束</span>
+            <input id="ring-ev-end" type="time" value="10:30" class="flex-1 min-w-0 w-full bg-transparent font-semibold outline-none text-[11px]" />
+          </div>
         </div>
+        <select id="ring-ev-cat" class="w-full px-2.5 py-1.5 rounded-xl border border-[#2E2F34]/30 bg-white font-semibold text-[11px] outline-none">
+          <option value="sleep">睡眠 · 蓝色</option>
+          <option value="work">通用 · 紫灰</option>
+          <option value="life">生活 · 奶油黄</option>
+          <option value="health" selected>健康 · 薄荷绿</option>
+          <option value="food">饮食 · 樱花粉</option>
+        </select>
         <button id="btn-ring-add" type="button" class="w-full py-2 rounded-xl bg-[#9B8FD9] text-white text-xs font-bold border border-[#2E2F34]/20">+ 添加到环形表盘</button>
       </div>
 
@@ -4630,7 +4641,7 @@
       customEl.innerHTML = state.stickerLibrary.length ? state.stickerLibrary.map(s => `
         <div class="relative p-1.5 rounded-2xl border border-[#DCE2E7] bg-[#F8FAFB] flex flex-col items-center gap-1">
           <button type="button" data-lib-del="${s.id}" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#2E2F34] text-white text-[9px] leading-none">×</button>
-          <button type="button" data-lib-style-cycle="${s.id}" title="切换贴纸风格（原图/漫画/素描/像素/胶片/柔雾）" class="absolute -top-1 -left-1 px-1 h-4 rounded-full bg-[#FDF3D7] border border-[#2E2F34]/40 text-[8px] font-bold leading-none">换</button>
+          <button type="button" data-lib-split="${s.id}" title="把这张合集图拆成多张独立贴纸" class="absolute -top-1 -left-1 px-1.5 h-4 rounded-full bg-[#FDF3D7] border border-[#2E2F34]/50 text-[8px] font-bold leading-none">拆</button>
           <button type="button" data-lib-use="${s.id}" class="w-full flex flex-col items-center gap-1">
             <img src="${s.val}" class="w-11 h-11 object-contain" style="filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,0.12))" />
             <span class="text-[9px] font-bold truncate w-full text-center">${esc(s.label||'我的贴纸')}</span>
@@ -4644,21 +4655,40 @@
           <span class="text-[9px] font-bold">${esc(s.label)}</span>
         </button>`).join('');
 
-      customEl.querySelectorAll('[data-lib-style-cycle]').forEach(btn => btn.addEventListener('click', async (e) => {
+      customEl.querySelectorAll('[data-lib-split]').forEach(btn => btn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        const id = btn.getAttribute('data-lib-style-cycle');
+        const id = btn.getAttribute('data-lib-split');
         const s = (state.stickerLibrary || []).find(x => x.id === id);
         if (!s) return;
-        const order = ['orig', 'comic', 'sketch', 'pixel', 'film', 'soft'];
-        const names = { orig:'原图', comic:'漫画描边', sketch:'素描线稿', pixel:'像素风', film:'复古胶片', soft:'柔雾日系' };
-        const nextStyle = order[(order.indexOf(s.style || 'orig') + 1) % order.length];
-        const srcImg = s.rawVal || s.val;
-        const styled = await window.applyStickerStyleFilter(srcImg, nextStyle);
-        s.rawVal = srcImg;
-        s.style = nextStyle;
-        s.val = styled;
-        saveState(); renderStickerLibrary();
-        toast(`已切换为「${names[nextStyle]}」风格`);
+        const tol = Number((document.getElementById('lib-cutout-tol') || {}).value) || 44;
+        toast('正在把这张合集图拆成独立贴纸…');
+        try {
+          const cutBase = s.rawVal ? s.rawVal : (await window.processUnifiedSticker(s.val, { style: 'orig', borderPx: 0, autoCutout: true, tolerance: tol })).cutoutBase;
+          const parts = await window.splitStickerSheet(cutBase);
+          if (parts.length < 2) {
+            return toast('这张图只识别出 1 个主体，可以调大「去底力度」后再拆试试');
+          }
+          const baseLbl = (s.label || '贴纸').slice(0, 5);
+          const style = window.selectedLibStyle || 'orig';
+          // Remove original sheet & insert split independent stickers
+          state.stickerLibrary = state.stickerLibrary.filter(x => x.id !== id);
+          for (let i = parts.length - 1; i >= 0; i--) {
+            const styled = await window.applyStickerStyleFilter(parts[i], style);
+            const finalPng = await addDieCutBorder(styled, 6);
+            state.stickerLibrary.unshift({
+              id: 'ulib_sp_' + Date.now() + '_' + i,
+              kind: 'img',
+              val: finalPng,
+              rawVal: parts[i],
+              style,
+              label: `${baseLbl}-${i+1}`
+            });
+          }
+          saveState(); renderStickerLibrary();
+          toast(`成功拆出 ${parts.length} 枚独立贴纸 ✨`);
+        } catch (err) {
+          toast('拆分失败：' + (err && err.message ? err.message : '请重试'));
+        }
       }));
       customEl.querySelectorAll('[data-lib-del]').forEach(btn => btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -4718,15 +4748,18 @@
       renderStickerLibrary(); openModal('modal-sticker-lib');
     });
 
-    // Batch multi-sticker upload with UNIFIED cutout + zero-key style filter!
+    // Batch multi-sticker upload with UNIFIED cutout + AUTO OBJECT SPLIT + Korean soft style!
     document.getElementById('lib-sticker-upload').addEventListener('change', async (e) => {
       const files = [...(e.target.files || [])];
       if (!files.length) return;
       const baseName = document.getElementById('lib-sticker-name').value.trim();
       const autoCut = document.getElementById('lib-auto-cutout') ? document.getElementById('lib-auto-cutout').checked : true;
+      const autoSplit = document.getElementById('lib-auto-split') ? document.getElementById('lib-auto-split').checked : true;
+      const tol = Number((document.getElementById('lib-cutout-tol') || {}).value) || 44;
       const style = window.selectedLibStyle || 'orig';
       state.stickerLibrary = state.stickerLibrary || [];
-      toast(autoCut ? `正在处理 ${files.length} 张贴纸（抠图+白边+风格）…` : `正在处理 ${files.length} 张贴纸…`);
+      toast(autoSplit ? `正在抠图并自动拆出每个独立贴纸…` : `正在抠图处理中…`);
+      let totalAdded = 0;
       for (let idx = 0; idx < files.length; idx++) {
         const f = files[idx];
         try {
@@ -4736,20 +4769,35 @@
             reader.onerror = rej;
             reader.readAsDataURL(f);
           });
-          const processed = await window.processUnifiedSticker(rawData, {
-            style,
-            borderPx: autoCut ? 7 : 0,
-            autoCutout: autoCut
+          const fBase = baseName ? (files.length > 1 ? `${baseName}${idx+1}` : baseName) : (f.name.replace(/\.[^.]+$/, '').slice(0, 6) || `贴纸${idx+1}`);
+          // Step 1: Cut out background
+          const resObj = await window.processUnifiedSticker(rawData, {
+            style: 'orig',
+            borderPx: 0,
+            autoCutout: autoCut,
+            tolerance: tol
           });
-          const label = baseName ? (files.length > 1 ? `${baseName}${idx+1}` : baseName) : (f.name.replace(/\.[^.]+$/, '').slice(0, 8) || `贴纸${idx+1}`);
-          state.stickerLibrary.unshift({
-            id: 'ulib_' + Date.now() + '_' + idx,
-            kind: 'img',
-            val: processed.dataUrl,
-            rawVal: processed.cutoutBase,
-            style,
-            label
-          });
+          // Step 2: If auto-split is ON, detect separate disconnected sticker objects!
+          let parts = [resObj.cutoutBase];
+          if (autoSplit && typeof window.splitStickerSheet === 'function') {
+            const found = await window.splitStickerSheet(resObj.cutoutBase);
+            if (found.length >= 2) parts = found;
+          }
+          // Step 3: Apply optional Korean soft hand-drawn grade + crisp white border to EACH sticker
+          for (let pIdx = 0; pIdx < parts.length; pIdx++) {
+            const styled = await window.applyStickerStyleFilter(parts[pIdx], style);
+            const finalPng = autoCut ? await addDieCutBorder(styled, 6) : styled;
+            const label = parts.length > 1 ? `${fBase}-${pIdx+1}` : fBase;
+            state.stickerLibrary.unshift({
+              id: 'ulib_' + Date.now() + '_' + idx + '_' + pIdx,
+              kind: 'img',
+              val: finalPng,
+              rawVal: parts[pIdx],
+              style,
+              label
+            });
+            totalAdded++;
+          }
         } catch (err) {
           toast('有图片处理失败：' + (err && err.message ? err.message : '请重试'));
         }
@@ -4757,7 +4805,7 @@
       document.getElementById('lib-sticker-name').value = '';
       e.target.value = '';
       saveState(); renderStickerLibrary();
-      toast(files.length > 1 ? `已完成并存入 ${files.length} 枚贴纸！` : '贴纸抠图与风格处理完成 ✨');
+      toast(totalAdded > 1 ? `已成功拆分并存入 ${totalAdded} 枚独立贴纸 ✨` : `已存入 1 枚贴纸`);
     });
 
     function jumpToScrapbook(newPage) {
@@ -5623,7 +5671,105 @@
       });
     }
 
-    // Pure-JS Canvas Zero-Key Style Filter Pipeline (Comic / Sketch / Pixel / Film / Soft)
+    // Connected-component object splitter: splits a multi-object sticker sheet into independent transparent PNG stickers!
+    window.splitStickerSheet = function(pngDataUrl, opts = {}) {
+      const gap = opts.gap || 4; // dilate radius to keep broken star outlines together as 1 object
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 720;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const idata = ctx.getImageData(0, 0, w, h);
+          const d = idata.data;
+
+          // Build foreground binary mask (alpha > 25)
+          const fg = new Uint8Array(w * h);
+          for (let i = 0; i < w * h; i++) {
+            if (d[i * 4 + 3] > 25) fg[i] = 1;
+          }
+
+          // Dilate mask by `gap` pixels so thin/broken lines in one sticker stay grouped together
+          const dil = new Uint8Array(w * h);
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              if (!fg[y * w + x]) continue;
+              const y0 = Math.max(0, y - gap), y1 = Math.min(h - 1, y + gap);
+              const x0 = Math.max(0, x - gap), x1 = Math.min(w - 1, x + gap);
+              for (let yy = y0; yy <= y1; yy++) {
+                const row = yy * w;
+                for (let xx = x0; xx <= x1; xx++) dil[row + xx] = 1;
+              }
+            }
+          }
+
+          // BFS connected components on dilated mask
+          const visited = new Uint8Array(w * h);
+          const boxes = [];
+          const minPixels = Math.max(180, Math.round(w * h * 0.004));
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const p = y * w + x;
+              if (!dil[p] || visited[p]) continue;
+              const q = [p];
+              visited[p] = 1;
+              let minX = x, maxX = x, minY = y, maxY = y, fgCount = 0;
+              for (let head = 0; head < q.length; head++) {
+                const cur = q[head];
+                const cy = Math.floor(cur / w);
+                const cx = cur - cy * w;
+                if (fg[cur]) fgCount++;
+                if (cx < minX) minX = cx;
+                if (cx > maxX) maxX = cx;
+                if (cy < minY) minY = cy;
+                if (cy > maxY) maxY = cy;
+                if (cx > 0 && dil[cur - 1] && !visited[cur - 1]) { visited[cur - 1] = 1; q.push(cur - 1); }
+                if (cx < w - 1 && dil[cur + 1] && !visited[cur + 1]) { visited[cur + 1] = 1; q.push(cur + 1); }
+                if (cy > 0 && dil[cur - w] && !visited[cur - w]) { visited[cur - w] = 1; q.push(cur - w); }
+                if (cy < h - 1 && dil[cur + w] && !visited[cur + w]) { visited[cur + w] = 1; q.push(cur + w); }
+              }
+              const bw = maxX - minX + 1, bh = maxY - minY + 1;
+              if (fgCount >= minPixels && bw >= 18 && bh >= 18) {
+                boxes.push({ minX, minY, maxX, maxY, area: fgCount });
+              }
+            }
+          }
+
+          if (boxes.length < 2) return resolve([pngDataUrl]);
+
+          // Sort top-to-bottom, left-to-right (reading order for sticker sheets!)
+          boxes.sort((a, b) => {
+            const rowDiff = a.minY - b.minY;
+            if (Math.abs(rowDiff) > 28) return rowDiff;
+            return a.minX - b.minX;
+          });
+
+          // Cap at 24 stickers max so a noisy photo can never flood localStorage
+          const finalBoxes = boxes.slice(0, 24);
+          const pad = 4;
+          const results = finalBoxes.map(b => {
+            const x0 = Math.max(0, b.minX - pad);
+            const y0 = Math.max(0, b.minY - pad);
+            const cw = Math.min(w - x0, (b.maxX - b.minX + 1) + pad * 2);
+            const ch = Math.min(h - y0, (b.maxY - b.minY + 1) + pad * 2);
+            const out = document.createElement('canvas');
+            out.width = cw; out.height = ch;
+            out.getContext('2d').drawImage(c, x0, y0, cw, ch, 0, 0, cw, ch);
+            return out.toDataURL('image/png');
+          });
+          resolve(results);
+        };
+        img.onerror = () => reject(new Error('拆分图片加载失败'));
+        img.src = pngDataUrl;
+      });
+    };
+
+    // Soft Korean Hand-Drawn Pastel Grade (matches user Fig 2 warm soft illustration look!)
     window.applyStickerStyleFilter = function(dataUrl, style) {
       if (!style || style === 'orig') return Promise.resolve(dataUrl);
       return new Promise((resolve, reject) => {
@@ -5636,101 +5782,45 @@
           const c = document.createElement('canvas');
           c.width = w; c.height = h;
           const ctx = c.getContext('2d');
+          // Step 1: gentle soft matte lift & slight warm bloom like watercolor/colored-pencil sticker
+          ctx.filter = 'brightness(1.06) contrast(0.92) saturate(1.12)';
           ctx.drawImage(img, 0, 0, w, h);
-
-          if (style === 'pixel') {
-            const pSize = Math.max(4, Math.round(Math.min(w, h) / 28));
-            const sw = Math.max(1, Math.round(w / pSize));
-            const sh = Math.max(1, Math.round(h / pSize));
-            const tmp = document.createElement('canvas');
-            tmp.width = sw; tmp.height = sh;
-            tmp.getContext('2d').drawImage(c, 0, 0, sw, sh);
-            ctx.clearRect(0, 0, w, h);
-            ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(tmp, 0, 0, sw, sh, 0, 0, w, h);
-            resolve(c.toDataURL('image/png'));
-            return;
-          }
-
+          ctx.filter = 'none';
           const idata = ctx.getImageData(0, 0, w, h);
-          const src = idata.data;
-          const out = new Uint8ClampedArray(src);
-
-          const lum = (idx) => 0.299 * src[idx] + 0.587 * src[idx+1] + 0.114 * src[idx+2];
-
-          if (style === 'comic') {
-            const step = 48; // posterize levels
-            for (let y = 1; y < h - 1; y++) {
-              for (let x = 1; x < w - 1; x++) {
-                const o = (y * w + x) * 4;
-                if (src[o+3] < 40) continue;
-                const lL = lum((y * w + x - 1) * 4);
-                const lR = lum((y * w + x + 1) * 4);
-                const lU = lum(((y - 1) * w + x) * 4);
-                const lD = lum(((y + 1) * w + x) * 4);
-                const edge = Math.abs(lR - lL) + Math.abs(lD - lU);
-                if (edge > 52) {
-                  out[o] = 28; out[o+1] = 30; out[o+2] = 36;
-                } else {
-                  let r = Math.round(src[o] / step) * step;
-                  let g = Math.round(src[o+1] / step) * step;
-                  let b = Math.round(src[o+2] / step) * step;
-                  // Slight pop saturation
-                  const avg = (r + g + b) / 3;
-                  r = Math.min(255, Math.max(0, avg + (r - avg) * 1.28));
-                  g = Math.min(255, Math.max(0, avg + (g - avg) * 1.28));
-                  b = Math.min(255, Math.max(0, avg + (b - avg) * 1.28));
-                  // Subtle Ben-Day halftone dots in mid-shadows
-                  const l = lum(o);
-                  if (l < 115 && ((x % 6) === 0 && (y % 6) === 0)) {
-                    r *= 0.72; g *= 0.72; b *= 0.72;
-                  }
-                  out[o] = r; out[o+1] = g; out[o+2] = b;
-                }
+          const d = idata.data;
+          const out = new Uint8ClampedArray(d);
+          const lum = (idx) => 0.299 * d[idx] + 0.587 * d[idx+1] + 0.114 * d[idx+2];
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const o = (y * w + x) * 4;
+              if (d[o+3] < 24) continue;
+              // Soft pastel cream paper warmth
+              let r = d[o] * 0.90 + 28;
+              let g = d[o+1] * 0.89 + 25;
+              let b = d[o+2] * 0.86 + 21;
+              // Very subtle warm-brown pencil outline on strong edges (NOT harsh black!)
+              const edge = Math.abs(lum(o + 4) - lum(o - 4)) + Math.abs(lum(o + w*4) - lum(o - w*4));
+              if (edge > 78) {
+                r = r * 0.70 + 18;
+                g = g * 0.65 + 14;
+                b = b * 0.60 + 12;
               }
-            }
-          } else if (style === 'sketch') {
-            for (let y = 1; y < h - 1; y++) {
-              for (let x = 1; x < w - 1; x++) {
-                const o = (y * w + x) * 4;
-                if (src[o+3] < 40) continue;
-                const lL = lum((y * w + x - 1) * 4);
-                const lR = lum((y * w + x + 1) * 4);
-                const lU = lum(((y - 1) * w + x) * 4);
-                const lD = lum(((y + 1) * w + x) * 4);
-                const edge = Math.min(255, (Math.abs(lR - lL) + Math.abs(lD - lU)) * 2.4);
-                const v = Math.max(24, 250 - edge);
-                out[o] = v; out[o+1] = v; out[o+2] = Math.max(20, v - 4);
-              }
-            }
-          } else if (style === 'film') {
-            for (let i = 0; i < src.length; i += 4) {
-              if (src[i+3] < 20) continue;
-              const n = (Math.random() - 0.5) * 14;
-              out[i]   = Math.min(255, Math.max(0, src[i] * 0.96 + 20 + n));
-              out[i+1] = Math.min(255, Math.max(0, src[i+1] * 0.92 + 12 + n));
-              out[i+2] = Math.min(255, Math.max(0, src[i+2] * 0.84 + 8 + n));
-            }
-          } else if (style === 'soft') {
-            for (let i = 0; i < src.length; i += 4) {
-              if (src[i+3] < 20) continue;
-              out[i]   = Math.min(255, src[i] * 0.82 + 46);
-              out[i+1] = Math.min(255, src[i+1] * 0.82 + 48);
-              out[i+2] = Math.min(255, src[i+2] * 0.82 + 52);
+              out[o] = Math.min(255, Math.max(0, r));
+              out[o+1] = Math.min(255, Math.max(0, g));
+              out[o+2] = Math.min(255, Math.max(0, b));
             }
           }
-
           ctx.putImageData(new ImageData(out, w, h), 0, 0);
           resolve(c.toDataURL('image/png'));
         };
-        img.onerror = () => reject(new Error('风格渲染失败'));
+        img.onerror = () => reject(new Error('柔彩渲染失败'));
         img.src = dataUrl;
       });
     };
 
     // Unified Cutout + Style + Die-Cut White Border helper (shared by Food & Sticker Lib!)
     window.processUnifiedSticker = async function(rawDataUrl, opts = {}) {
-      const { style = 'orig', borderPx = 6, autoCutout = true } = opts;
+      const { style = 'orig', borderPx = 6, autoCutout = true, tolerance = 44 } = opts;
       let cutoutBase = rawDataUrl;
       if (autoCutout && rawDataUrl && rawDataUrl.startsWith('data:image/')) {
         const rKey = (state.aiConfig && state.aiConfig.removebgKey || '').trim();
@@ -5749,19 +5839,26 @@
                 const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob);
               });
             } else {
-              cutoutBase = await localFloodCutout(rawDataUrl, 40);
+              cutoutBase = await localFloodCutout(rawDataUrl, tolerance);
             }
           } catch (e) {
-            cutoutBase = await localFloodCutout(rawDataUrl, 40);
+            cutoutBase = await localFloodCutout(rawDataUrl, tolerance);
           }
         } else {
-          cutoutBase = await localFloodCutout(rawDataUrl, 40);
+          cutoutBase = await localFloodCutout(rawDataUrl, tolerance);
         }
       }
       const styled = await window.applyStickerStyleFilter(cutoutBase, style);
       const finalUrl = borderPx > 0 ? await addDieCutBorder(styled, borderPx) : styled;
       return { dataUrl: finalUrl, cutoutBase };
     };
+
+    // Live tolerance slider label
+    const tolInp = document.getElementById('lib-cutout-tol');
+    const tolVal = document.getElementById('lib-cutout-tol-val');
+    if (tolInp && tolVal) {
+      tolInp.addEventListener('input', () => { tolVal.textContent = tolInp.value; });
+    }
 
     // Wire style chips in Sticker Library
     document.querySelectorAll('[data-lib-style]').forEach(btn => {
