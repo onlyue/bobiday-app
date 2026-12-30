@@ -709,6 +709,227 @@
       box-shadow: var(--apple-shadow-sheet);
       transition: transform 0.34s var(--apple-ease-spring), opacity 0.24s ease;
     }
+
+    /* ===== v28: Commercial App Store-Grade Lifestyle UI Redesign (nosh × Day One × iOS 18) ===== */
+    :root {
+      --bg-canvas: #F4F5F8;
+      --bg-card: #FFFFFF;
+      --bg-tonal: #F2F4F7;
+      --ink-primary: #181A1F;
+      --ink-secondary: #68707D;
+      --ink-muted: #98A1AE;
+      --accent-mint: #E6F5F2;
+      --accent-mint-ink: #1F6F67;
+      --accent-sky: #EAF2FB;
+      --accent-sky-ink: #275E9B;
+      --accent-butter: #FEF6E0;
+      --accent-butter-ink: #8C640C;
+      --accent-lilac: #F1EEFC;
+      --accent-lilac-ink: #4F3E9E;
+      --hairline: rgba(17, 24, 39, 0.06);
+      --elev-card: 0 1px 2px rgba(16, 24, 40, 0.03), 0 8px 24px rgba(16, 24, 40, 0.05);
+      --elev-dock: 0 10px 30px rgba(16, 24, 40, 0.10), 0 2px 6px rgba(16, 24, 40, 0.04);
+      --elev-sheet: 0 -10px 36px rgba(16, 24, 40, 0.14);
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Clean airy pearl canvas — removes noisy comic polka dots */
+    body, .app-shell, .app-scroll {
+      background-color: var(--bg-canvas) !important;
+      background-image:
+        radial-gradient(circle at 10% 0%, rgba(226, 244, 240, 0.55), transparent 46%),
+        radial-gradient(circle at 90% 8%, rgba(230, 238, 252, 0.6), transparent 44%) !important;
+      background-size: 100% 100% !important;
+      color: var(--ink-primary) !important;
+    }
+
+    .app-shell {
+      border: none !important;
+      box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.05), 0 20px 60px rgba(16, 24, 40, 0.10) !important;
+    }
+
+    /* Clean borderless white header with whisper elevation */
+    header {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-bottom: 1px solid var(--hairline) !important;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.03) !important;
+      padding: 10px 14px !important;
+    }
+
+    /* Header tonal circular icon buttons — NO harsh black outlines */
+    header #btn-open-ring,
+    header #btn-open-theme,
+    header #btn-open-token {
+      border: none !important;
+      box-shadow: none !important;
+      width: 34px !important;
+      height: 34px !important;
+    }
+    header #btn-open-ring { background: var(--accent-lilac) !important; color: var(--accent-lilac-ink) !important; }
+    header #btn-open-theme { background: var(--bg-tonal) !important; color: var(--ink-primary) !important; }
+    header #btn-open-token { background: var(--bg-tonal) !important; color: var(--ink-primary) !important; }
+    header #btn-open-account {
+      border: none !important;
+      background: var(--accent-sky) !important;
+      color: var(--accent-sky-ink) !important;
+      padding: 4px 10px 4px 4px !important;
+    }
+    header #account-avatar {
+      border: none !important;
+      background: #FFFFFF !important;
+      color: var(--accent-sky-ink) !important;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+    }
+
+    /* Modern Floating Capsule Bottom Navigation Dock */
+    .bottom-nav {
+      margin: 0 12px max(10px, env(safe-area-inset-bottom)) 12px !important;
+      padding: 6px 8px !important;
+      border-radius: 28px !important;
+      background: #FFFFFF !important;
+      border: 1px solid rgba(17, 24, 39, 0.06) !important;
+      box-shadow: var(--elev-dock) !important;
+    }
+    .nav-btn {
+      color: var(--ink-muted) !important;
+      border-radius: 18px !important;
+      padding: 5px 4px !important;
+      font-weight: 600 !important;
+    }
+    .nav-btn .nav-pill {
+      border: none !important;
+      background: transparent !important;
+      transition: all 0.2s var(--spring-ease) !important;
+    }
+    .nav-btn.active {
+      color: var(--ink-primary) !important;
+    }
+    .nav-btn.active .nav-pill {
+      background: var(--accent-mint) !important;
+      color: var(--accent-mint-ink) !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 3px 16px !important;
+    }
+
+    /* Soft Elevated Squircle Cards — kills all rigid black comic outlines */
+    .k-card {
+      background: var(--bg-card) !important;
+      border: 1px solid var(--hairline) !important;
+      border-radius: 22px !important;
+      box-shadow: var(--elev-card) !important;
+    }
+
+    /* Modern borderless tonal pills & buttons inside main app and modals */
+    button[class*="border-[#2E2F34]"],
+    label[class*="border-[#2E2F34]"] {
+      border-color: rgba(17, 24, 39, 0.09) !important;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+    }
+    /* Primary solid dark CTA buttons get crisp Apple pill feel */
+    button[class*="bg-[#2E2F34]"] {
+      background-color: #181A1F !important;
+      color: #FFFFFF !important;
+      border-color: transparent !important;
+      box-shadow: 0 4px 14px rgba(24, 26, 31, 0.16) !important;
+    }
+    /* Soft tonal chips */
+    .st-chip {
+      border: none !important;
+      background: var(--bg-tonal) !important;
+      color: var(--ink-secondary) !important;
+      padding: 5px 11px !important;
+      font-size: 10.5px !important;
+      font-weight: 600 !important;
+      border-radius: 9999px !important;
+    }
+    .st-chip.active {
+      background: #181A1F !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 2px 8px rgba(24, 26, 31, 0.16) !important;
+    }
+
+    /* Clean filled iOS-style form inputs */
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    input[type="email"],
+    input[type="time"],
+    input[type="date"],
+    textarea,
+    select {
+      background-color: #F4F5F8;
+      border-color: transparent;
+      border-radius: 14px;
+      color: var(--ink-primary);
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      background-color: #FFFFFF !important;
+      box-shadow: 0 0 0 2px rgba(111, 174, 168, 0.45) !important;
+      outline: none !important;
+    }
+
+    /* Polished iOS-style floating Bottom Sheet Modal with drag handle bar */
+    .modal-backdrop {
+      background: rgba(15, 20, 30, 0.38) !important;
+    }
+    .modal-sheet {
+      position: relative !important;
+      background: #FFFFFF !important;
+      border: none !important;
+      border-top-left-radius: 30px !important;
+      border-top-right-radius: 30px !important;
+      box-shadow: var(--elev-sheet) !important;
+      padding-top: 22px !important;
+    }
+    .modal-sheet::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 4px;
+      border-radius: 9999px;
+      background: #D8DCE3;
+    }
+
+    /* Softened scrapbook canvas frame */
+    .scrap-page {
+      border: 1px solid var(--hairline) !important;
+      border-radius: 24px !important;
+      box-shadow: var(--elev-card) !important;
+    }
+
+    /* Sleeker progress bar */
+    #cal-bar {
+      background: linear-gradient(90deg, #6EC4BA 0%, #86B8E5 100%) !important;
+      border-radius: 9999px !important;
+    }
+
+    /* Soften harsh calendar grid outlines */
+    .cal-cell {
+      border-color: rgba(17, 24, 39, 0.05) !important;
+      border-radius: 14px !important;
+    }
+    .cal-cell:active {
+      transform: scale(0.95);
+    }
+
+    /* Brand mark refined squircle */
+    header > div:first-child > div:first-child {
+      border: none !important;
+      border-radius: 14px !important;
+      box-shadow: 0 3px 10px rgba(111, 174, 168, 0.28) !important;
+      background: linear-gradient(135deg, #D9F2ED 0%, #E0EEFA 100%) !important;
+    }
+
+    /* Tactile spring press */
+    button:active:not(:disabled), .st-chip:active, .nav-btn:active {
+      transform: scale(0.96);
+    }
+
     /* Respect reduced-motion accessibility preference */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
